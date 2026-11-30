@@ -1,0 +1,1290 @@
+{
+    "categories": [
+        {
+            "id": 1,
+            "name": "Салаты",
+            "parentId": null,
+            "color": "#5b7a6a"
+        },
+        {
+            "id": 2,
+            "name": "Первое",
+            "parentId": null,
+            "color": "#6b6f8f"
+        },
+        {
+            "id": 3,
+            "name": "Основные блюда",
+            "parentId": null,
+            "color": "#8a6d5a"
+        },
+        {
+            "id": 4,
+            "name": "Шашлык",
+            "parentId": null,
+            "color": "#7d5a5a"
+        },
+        {
+            "id": 5,
+            "name": "Стейки",
+            "parentId": null,
+            "color": "#6a5a7d"
+        },
+        {
+            "id": 6,
+            "name": "Рыбное",
+            "parentId": null,
+            "color": "#4f6f80"
+        },
+        {
+            "id": 7,
+            "name": "Паста",
+            "parentId": null,
+            "color": "#7a7a52"
+        },
+        {
+            "id": 8,
+            "name": "Пицца",
+            "parentId": null,
+            "color": "#80664d"
+        },
+        {
+            "id": 9,
+            "name": "Бургеры",
+            "parentId": null,
+            "color": "#6d5a6d"
+        },
+        {
+            "id": 10,
+            "name": "Сэндвичи",
+            "parentId": null,
+            "color": "#5a6d7d"
+        },
+        {
+            "id": 11,
+            "name": "Горячие хрустяшки",
+            "parentId": null,
+            "color": "#7d6a4f"
+        },
+        {
+            "id": 12,
+            "name": "Картофель",
+            "parentId": null,
+            "color": "#6f7d5a"
+        },
+        {
+            "id": 13,
+            "name": "Гарниры",
+            "parentId": null,
+            "color": "#5a7d70"
+        },
+        {
+            "id": 14,
+            "name": "Десерты",
+            "parentId": null,
+            "color": "#7d5a6f"
+        },
+        {
+            "id": 15,
+            "name": "Роллы",
+            "parentId": null,
+            "color": "#5a6a8a"
+        },
+        {
+            "id": 16,
+            "name": "Холодные напитки",
+            "parentId": null,
+            "color": "#4f7a8a"
+        },
+        {
+            "id": 17,
+            "name": "Чай",
+            "parentId": null,
+            "color": "#6a7d5a"
+        },
+        {
+            "id": 18,
+            "name": "Лимонады",
+            "parentId": null,
+            "color": "#7a6a8a"
+        }
+    ],
+    "dishes": [
+        {
+            "id": 1,
+            "categoryId": 1,
+            "name": "Овощная нарезка",
+            "price": 18,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 2,
+            "categoryId": 1,
+            "name": "Цезарь с курицей",
+            "price": 21,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 3,
+            "categoryId": 1,
+            "name": "Оливье",
+            "price": 17,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 4,
+            "categoryId": 1,
+            "name": "Каприз",
+            "price": 19,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 5,
+            "categoryId": 1,
+            "name": "Салат греческий",
+            "price": 19,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 6,
+            "categoryId": 1,
+            "name": "Телятина с баклажаном",
+            "price": 19,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 7,
+            "categoryId": 1,
+            "name": "Чипсоны с ананасом",
+            "price": 19,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 8,
+            "categoryId": 1,
+            "name": "Тайский",
+            "price": 25,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 9,
+            "categoryId": 1,
+            "name": "Шакароб",
+            "price": 18,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 10,
+            "categoryId": 1,
+            "name": "Курица в кисло-сладком соусе",
+            "price": 18,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 11,
+            "categoryId": 2,
+            "name": "Тыквенный крем-суп",
+            "price": 17,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 12,
+            "categoryId": 2,
+            "name": "Борщ со сметаной",
+            "price": 14,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 13,
+            "categoryId": 2,
+            "name": "Пельмешки",
+            "price": 15,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 14,
+            "categoryId": 2,
+            "name": "Куриный суп с лапшой",
+            "price": 14,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 15,
+            "categoryId": 2,
+            "name": "Суп чечевичный",
+            "price": 16,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 16,
+            "categoryId": 2,
+            "name": "Суп аргентинский",
+            "price": 19,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 17,
+            "categoryId": 2,
+            "name": "Кукурузный крем-суп",
+            "price": 19,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 18,
+            "categoryId": 2,
+            "name": "Сырный крем-суп",
+            "price": 21,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 19,
+            "categoryId": 2,
+            "name": "Суп с фрикадельками",
+            "price": 18,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 20,
+            "categoryId": 2,
+            "name": "Том ям с креветками",
+            "price": 70,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 21,
+            "categoryId": 2,
+            "name": "Грибной суп",
+            "price": 28,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 22,
+            "categoryId": 2,
+            "name": "Том ям с курицей",
+            "price": 50,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 23,
+            "categoryId": 3,
+            "name": "Табака 1000 г",
+            "price": 49,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 24,
+            "categoryId": 3,
+            "name": "Табака 500 г",
+            "price": 29,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 25,
+            "categoryId": 3,
+            "name": "Мясо по-французски",
+            "price": 34,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 26,
+            "categoryId": 3,
+            "name": "Мясо по-самаркандски",
+            "price": 34,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 27,
+            "categoryId": 3,
+            "name": "Бефстроганов",
+            "price": 29,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 28,
+            "categoryId": 3,
+            "name": "Мясо по-домашнему",
+            "price": 29,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 29,
+            "categoryId": 3,
+            "name": "Курица карри",
+            "price": 32,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 30,
+            "categoryId": 3,
+            "name": "Куриная грудка",
+            "price": 28,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 31,
+            "categoryId": 3,
+            "name": "Ала-банбей",
+            "price": 29,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 32,
+            "categoryId": 3,
+            "name": "Курица пикато",
+            "price": 39,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 33,
+            "categoryId": 3,
+            "name": "Лагман с говядиной",
+            "price": 38,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 34,
+            "categoryId": 3,
+            "name": "Лагман с курицей",
+            "price": 36,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 35,
+            "categoryId": 3,
+            "name": "Филе миньон",
+            "price": 45,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 36,
+            "categoryId": 3,
+            "name": "Чикен пармезан",
+            "price": 45,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 37,
+            "categoryId": 3,
+            "name": "Стейк жареный",
+            "price": 38,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 38,
+            "categoryId": 3,
+            "name": "Чили чиз фрайз",
+            "price": 43,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 39,
+            "categoryId": 3,
+            "name": "Куриное ассорти",
+            "price": 60,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 40,
+            "categoryId": 3,
+            "name": "Крылышки в кисло-сладком соусе",
+            "price": 36,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 41,
+            "categoryId": 3,
+            "name": "Курица по-мексикански",
+            "price": 29,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 42,
+            "categoryId": 3,
+            "name": "Котлеты по-киевски",
+            "price": 29,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 43,
+            "categoryId": 3,
+            "name": "Шашлычки с телятиной",
+            "price": 34,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 44,
+            "categoryId": 3,
+            "name": "Куриные шашлычки",
+            "price": 29,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 45,
+            "categoryId": 4,
+            "name": "Шашлык ассорти",
+            "price": 59,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 46,
+            "categoryId": 8,
+            "name": "Пицца мясная",
+            "price": 48,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 47,
+            "categoryId": 8,
+            "name": "Пицца от шефа",
+            "price": 64,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 48,
+            "categoryId": 8,
+            "name": "Четыре сыра",
+            "price": 54,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 49,
+            "categoryId": 8,
+            "name": "Пицца ассорти",
+            "price": 49,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 50,
+            "categoryId": 8,
+            "name": "Пицца Маргарита",
+            "price": 34,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 51,
+            "categoryId": 8,
+            "name": "Пицца Набережная",
+            "price": 58,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 52,
+            "categoryId": 8,
+            "name": "Четыре сезона",
+            "price": 59,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 53,
+            "categoryId": 8,
+            "name": "Гавайская пицца",
+            "price": 45,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 54,
+            "categoryId": 8,
+            "name": "Пепперони",
+            "price": 44,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 55,
+            "categoryId": 8,
+            "name": "Пицца куриная",
+            "price": 39,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 56,
+            "categoryId": 8,
+            "name": "BBQ чикен пицца",
+            "price": 43,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 57,
+            "categoryId": 8,
+            "name": "Филе стейк пицца",
+            "price": 45,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 58,
+            "categoryId": 8,
+            "name": "Тако пицца",
+            "price": 45,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 59,
+            "categoryId": 9,
+            "name": "Чикен бургер",
+            "price": 35,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 60,
+            "categoryId": 9,
+            "name": "Двойной Тенчбургер",
+            "price": 39,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 61,
+            "categoryId": 9,
+            "name": "Гамбургер классик",
+            "price": 38,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 62,
+            "categoryId": 9,
+            "name": "Чиз стейк",
+            "price": 42,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 63,
+            "categoryId": 9,
+            "name": "Куриный бургер",
+            "price": 12,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 64,
+            "categoryId": 9,
+            "name": "Барбекю бургер",
+            "price": 28,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 65,
+            "categoryId": 10,
+            "name": "Кесадилья с курицей",
+            "price": 24,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 66,
+            "categoryId": 10,
+            "name": "Сэндвич булочки",
+            "price": 36,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 67,
+            "categoryId": 10,
+            "name": "Фили чизстейк",
+            "price": 29,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 68,
+            "categoryId": 10,
+            "name": "Бурито",
+            "price": 40,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 69,
+            "categoryId": 10,
+            "name": "Филадельфия",
+            "price": 22,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 70,
+            "categoryId": 10,
+            "name": "Клаб сэндвич",
+            "price": 17,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 71,
+            "categoryId": 11,
+            "name": "Крылышки KFC",
+            "price": 29,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 72,
+            "categoryId": 11,
+            "name": "Стрипсы",
+            "price": 24,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 73,
+            "categoryId": 11,
+            "name": "Наггетсы",
+            "price": 22,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 74,
+            "categoryId": 11,
+            "name": "Крылышки Баффало",
+            "price": 25,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 75,
+            "categoryId": 5,
+            "name": "Классический стейк",
+            "price": 45,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 76,
+            "categoryId": 5,
+            "name": "Тибон",
+            "price": 65,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 77,
+            "categoryId": 5,
+            "name": "Миньон",
+            "price": 49,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 78,
+            "categoryId": 13,
+            "name": "Рис с овощами",
+            "price": 9,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 79,
+            "categoryId": 13,
+            "name": "Пюре",
+            "price": 9,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 80,
+            "categoryId": 13,
+            "name": "Картошка по-деревенски",
+            "price": 12,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 81,
+            "categoryId": 13,
+            "name": "Картошка фри",
+            "price": 10,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 82,
+            "categoryId": 13,
+            "name": "Овощи на гриле",
+            "price": 14,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 83,
+            "categoryId": 14,
+            "name": "Красный бархат",
+            "price": 24,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 84,
+            "categoryId": 14,
+            "name": "Сникерс",
+            "price": 24,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 85,
+            "categoryId": 14,
+            "name": "Чизкейк",
+            "price": 19,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 86,
+            "categoryId": 14,
+            "name": "Малиновый бокал",
+            "price": 19,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 87,
+            "categoryId": 15,
+            "name": "Ролл Филадельфия",
+            "price": 63,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 88,
+            "categoryId": 15,
+            "name": "Ролл Эби темпура",
+            "price": 49,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 89,
+            "categoryId": 15,
+            "name": "Ролл угорь с пюре из груши",
+            "price": 49,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 90,
+            "categoryId": 15,
+            "name": "Ролл Америка",
+            "price": 38,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 91,
+            "categoryId": 15,
+            "name": "Ролл Эби Калифорния",
+            "price": 68,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 92,
+            "categoryId": 15,
+            "name": "Ролл 4 сыра",
+            "price": 38,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 93,
+            "categoryId": 15,
+            "name": "Ролл Филадельфия темпура",
+            "price": 49,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 94,
+            "categoryId": 15,
+            "name": "Ролл Цезарь",
+            "price": 38,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 95,
+            "categoryId": 15,
+            "name": "Ролл угорь жареный",
+            "price": 48,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 96,
+            "categoryId": 15,
+            "name": "Ролл лосось с угрём",
+            "price": 49,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 97,
+            "categoryId": 15,
+            "name": "Ролл жареный с курицей",
+            "price": 38,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 98,
+            "categoryId": 16,
+            "name": "RC Cola 1 л",
+            "price": 10,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 99,
+            "categoryId": 16,
+            "name": "RC Cola 0,5 л",
+            "price": 6,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 100,
+            "categoryId": 16,
+            "name": "Pepsi 1 л",
+            "price": 10,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 101,
+            "categoryId": 16,
+            "name": "Pepsi 0,5 л",
+            "price": 6,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 102,
+            "categoryId": 16,
+            "name": "Coca-Cola 1 л",
+            "price": 10,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 103,
+            "categoryId": 16,
+            "name": "Coca-Cola 0,5 л",
+            "price": 6,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 104,
+            "categoryId": 16,
+            "name": "Fanta 1 л",
+            "price": 10,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 105,
+            "categoryId": 16,
+            "name": "Fanta 0,5 л",
+            "price": 6,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 106,
+            "categoryId": 16,
+            "name": "Sprite 1 л",
+            "price": 10,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 107,
+            "categoryId": 16,
+            "name": "Sprite 0,5 л",
+            "price": 6,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 108,
+            "categoryId": 16,
+            "name": "Вода без газа 1 л",
+            "price": 8,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 109,
+            "categoryId": 16,
+            "name": "Вода без газа 0,5 л",
+            "price": 5,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 110,
+            "categoryId": 16,
+            "name": "Минеральная вода 1 л",
+            "price": 10,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 111,
+            "categoryId": 16,
+            "name": "Минеральная вода 0,5 л",
+            "price": 6,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 112,
+            "categoryId": 16,
+            "name": "Добрый сок",
+            "price": 19,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 113,
+            "categoryId": 16,
+            "name": "Borjomi",
+            "price": 18,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 114,
+            "categoryId": 16,
+            "name": "XL",
+            "price": 10,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 115,
+            "categoryId": 16,
+            "name": "Adrenaline",
+            "price": 20,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 116,
+            "categoryId": 16,
+            "name": "Gorilla",
+            "price": 10,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 117,
+            "categoryId": 17,
+            "name": "Лимон-имбирь",
+            "price": 18,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 118,
+            "categoryId": 17,
+            "name": "Мёд-имбирь",
+            "price": 18,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 119,
+            "categoryId": 17,
+            "name": "Чай с корицей",
+            "price": 14,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 120,
+            "categoryId": 17,
+            "name": "Чай с лимоном",
+            "price": 10,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 121,
+            "categoryId": 17,
+            "name": "Малиновый чай",
+            "price": 20,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 122,
+            "categoryId": 17,
+            "name": "Фруктовый чай",
+            "price": 22,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 123,
+            "categoryId": 17,
+            "name": "Ягодный чай",
+            "price": 20,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 124,
+            "categoryId": 17,
+            "name": "Зелёный чай",
+            "price": 6,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 125,
+            "categoryId": 17,
+            "name": "Чёрный чай",
+            "price": 6,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 126,
+            "categoryId": 18,
+            "name": "Малиновый лимонад 300 мл",
+            "price": 11,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 127,
+            "categoryId": 18,
+            "name": "Малиновый лимонад 1 л",
+            "price": 22,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 128,
+            "categoryId": 18,
+            "name": "Клубничная карамель 300 мл",
+            "price": 11,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 129,
+            "categoryId": 18,
+            "name": "Клубничная карамель 1 л",
+            "price": 26,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 130,
+            "categoryId": 18,
+            "name": "Апельсиновый лимонад 300 мл",
+            "price": 11,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 131,
+            "categoryId": 18,
+            "name": "Апельсиновый лимонад 1 л",
+            "price": 24,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 132,
+            "categoryId": 18,
+            "name": "Дюшес 300 мл",
+            "price": 11,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 133,
+            "categoryId": 18,
+            "name": "Дюшес 1 л",
+            "price": 22,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 134,
+            "categoryId": 18,
+            "name": "Ягодный лимонад 300 мл",
+            "price": 11,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 135,
+            "categoryId": 18,
+            "name": "Ягодный лимонад 1 л",
+            "price": 24,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 136,
+            "categoryId": 18,
+            "name": "Домашний лимонад 300 мл",
+            "price": 11,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 137,
+            "categoryId": 18,
+            "name": "Домашний лимонад 1 л",
+            "price": 26,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 138,
+            "categoryId": 14,
+            "name": "Торт Фантазия",
+            "price": 22,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 139,
+            "categoryId": 6,
+            "name": "Форель запечённая",
+            "price": 59,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 140,
+            "categoryId": 6,
+            "name": "Форель жареная",
+            "price": 64,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 141,
+            "categoryId": 12,
+            "name": "Растик фрайс",
+            "price": 26,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 142,
+            "categoryId": 12,
+            "name": "Суприм",
+            "price": 29,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 143,
+            "categoryId": 12,
+            "name": "Картофель барбекю",
+            "price": 27,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 144,
+            "categoryId": 7,
+            "name": "Пенне арабьята",
+            "price": 44,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 145,
+            "categoryId": 7,
+            "name": "Болоньезе",
+            "price": 32,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 146,
+            "categoryId": 7,
+            "name": "Альфредо",
+            "price": 49,
+            "stop": false,
+            "station": "kitchen"
+        },
+        {
+            "id": 147,
+            "categoryId": 7,
+            "name": "Карбонара",
+            "price": 34,
+            "stop": false,
+            "station": "kitchen"
+        }
+    ]
+}
