@@ -1,0 +1,303 @@
+:root[data-theme="loyverse"]{
+    --p-font:"Roboto Variable","Roboto","Segoe UI",system-ui,sans-serif;
+
+    --p-ground:#eeeeee;
+    --p-surface:#ffffff;
+    --p-raised:#f5f5f5;
+    --p-sunken:#e0e0e0;
+    --p-line:#e0e0e0;
+    --p-line-strong:#bdbdbd;
+
+    --p-ink:#212121;
+    --p-ink-2:#616161;
+    --p-ink-3:#9e9e9e;
+
+    --p-accent:#43a047;
+    --p-accent-hover:#388e3c;
+    --p-accent-soft:#e8f5e9;
+    --p-on-accent:#ffffff;
+
+    --p-go:#7cb342;
+    --p-go-soft:#f1f8e9;
+    --p-warn:#f9a825;
+    --p-warn-soft:#fff8e1;
+    --p-danger:#e53935;
+    --p-danger-hover:#c62828;
+    --p-danger-soft:#ffebee;
+    --p-select:#e8f5e9;
+    --p-select-line:#43a047;
+
+    --p-table-free:#ffffff;
+    --p-table-busy:#fb8c00;
+    --p-table-mine:#43a047;
+    --p-table-precheck:#fdd835;
+
+    --p-r-sm:2px;
+    --p-r-md:3px;
+    --p-r-lg:4px;
+
+    --p-shadow-1:0 1px 3px rgb(0 0 0 / 0.12),0 1px 2px rgb(0 0 0 / 0.16);
+    --p-shadow-2:0 3px 6px rgb(0 0 0 / 0.14),0 3px 6px rgb(0 0 0 / 0.18);
+    --p-shadow-3:0 10px 20px rgb(0 0 0 / 0.18),0 6px 6px rgb(0 0 0 / 0.2);
+
+    --l-bar:#43a047;
+    --l-bar-ink:#ffffff;
+    --l-button:#7cb342;
+}
+
+:root[data-theme="loyverse"] .rs-bar,
+:root[data-theme="loyverse"] .sb-top,
+:root[data-theme="loyverse"] .win-caption,
+:root[data-theme="loyverse"] .dl-top{
+    background:var(--l-bar);
+    color:var(--l-bar-ink);
+    box-shadow:0 2px 4px rgb(0 0 0 / 0.2);
+}
+
+:root[data-theme="loyverse"] .rs-bar__ver,
+:root[data-theme="loyverse"] .rs-bar__title,
+:root[data-theme="loyverse"] .rs-bar__title--date,
+:root[data-theme="loyverse"] .rs-bar__user,
+:root[data-theme="loyverse"] .rs-bar__time,
+:root[data-theme="loyverse"] .win-caption__text,
+:root[data-theme="loyverse"] .dl-top .dl-title,
+:root[data-theme="loyverse"] .dl-top .dl-caps{
+    color:var(--l-bar-ink);
+}
+
+:root[data-theme="loyverse"] .rs-bar__title{
+    font-weight:500;
+}
+
+:root[data-theme="loyverse"] .rs-bar__btn,
+:root[data-theme="loyverse"] .sb-act{
+    border:0;
+    border-radius:var(--p-r-sm);
+    background:transparent;
+    color:var(--l-bar-ink);
+    font-weight:500;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    box-shadow:none;
+}
+
+:root[data-theme="loyverse"] .rs-bar__btn:hover,
+:root[data-theme="loyverse"] .sb-act:hover{
+    background:rgb(255 255 255 / 0.14);
+}
+
+:root[data-theme="loyverse"] .rs-bar__btn--print{
+    background:#ffffff;
+    color:var(--p-danger);
+}
+
+:root[data-theme="loyverse"] .sb-back{
+    color:var(--l-bar-ink);
+}
+
+:root[data-theme="loyverse"] .sb-move,
+:root[data-theme="loyverse"] .pp-btn--go,
+:root[data-theme="loyverse"] .rc-btn--go,
+:root[data-theme="loyverse"] .rc-btn--primary,
+:root[data-theme="loyverse"] .dl-btn:not(.dl-btn--outline):not(.dl-btn--text){
+    border:0;
+    border-radius:var(--p-r-sm);
+    background:var(--l-button);
+    color:#ffffff;
+    font-weight:500;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    box-shadow:0 2px 2px rgb(0 0 0 / 0.14),0 1px 5px rgb(0 0 0 / 0.12);
+}
+
+:root[data-theme="loyverse"] .sb-move:active,
+:root[data-theme="loyverse"] .pp-btn--go:active,
+:root[data-theme="loyverse"] .rc-btn--go:active,
+:root[data-theme="loyverse"] .rc-btn--primary:active{
+    background:#689f38;
+    box-shadow:0 4px 8px rgb(0 0 0 / 0.2);
+}
+
+:root[data-theme="loyverse"] .pp-btn,
+:root[data-theme="loyverse"] .rc-btn,
+:root[data-theme="loyverse"] .dl-btn{
+    text-transform:uppercase;
+    letter-spacing:.03em;
+}
+
+:root[data-theme="loyverse"] .sb-col,
+:root[data-theme="loyverse"] .rc-panel,
+:root[data-theme="loyverse"] .cmap__crew,
+:root[data-theme="loyverse"] .dl-card{
+    border:0;
+    box-shadow:var(--p-shadow-1);
+}
+
+:root[data-theme="loyverse"] .sb-name{
+    font-weight:400;
+    font-size:20px;
+}
+
+:root[data-theme="loyverse"] .sb-plus{
+    border-color:#757575;
+    color:#757575;
+}
+
+:root[data-theme="loyverse"] .dl-card{
+    background:#ffffff;
+}
+
+:root[data-theme="loyverse"] .kds-pass--full .kds-ticket__head{
+    background:var(--l-bar);
+}
+
+:root[data-theme="loyverse"] .rk-head{
+    background:var(--l-bar);
+}
+
+:root[data-theme="loyverse"] .rk-logo,
+:root[data-theme="loyverse"] .rk-head__info,
+:root[data-theme="loyverse"] .rk-head__sums{
+    border:0;
+    background:transparent;
+    color:var(--l-bar-ink);
+    box-shadow:none;
+}
+
+:root[data-theme="loyverse"] .rk-head__sums dd{
+    color:var(--l-bar-ink);
+    font-weight:500;
+}
+
+:root[data-theme="loyverse"] .rk-svc{
+    background:var(--p-raised);
+    color:var(--p-ink-2);
+}
+
+:root[data-theme="loyverse"] .sb-line{
+    min-height:56px;
+    font-size:17px;
+}
+
+:root[data-theme="loyverse"] .rs-login{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+    background:#43a047;
+    font-family:var(--p-font);
+}
+
+:root[data-theme="loyverse"] .rs-login__brand{
+    color:#fff;
+    font-size:22px;
+    font-weight:500;
+}
+
+:root[data-theme="loyverse"] .rs-login__box{
+    display:flex;
+    flex-direction:column;
+    width:min(380px,92vw);
+    overflow:hidden;
+    border-radius:4px;
+    background:#fff;
+    box-shadow:0 10px 20px rgb(0 0 0 / 0.2);
+}
+
+:root[data-theme="loyverse"] .rs-login__card{
+    align-items:center;
+    gap:8px;
+    padding:24px 16px 12px;
+    border:0;
+    background:#fff;
+    box-shadow:none;
+    text-align:center;
+}
+
+:root[data-theme="loyverse"] .rs-login__input{
+    align-items:center;
+    border:0;
+    background:transparent;
+    box-shadow:none;
+}
+
+:root[data-theme="loyverse"] .rs-login__input--idle,
+:root[data-theme="loyverse"] .rs-login__enter,
+:root[data-theme="loyverse"] .rs-login__hint{
+    display:none;
+}
+
+:root[data-theme="loyverse"] .rs-login__dot{
+    width:16px;
+    height:16px;
+    border:2px solid #43a047;
+    border-radius:50%;
+    background:transparent;
+}
+
+:root[data-theme="loyverse"] .rs-login__dot--on{
+    background:#43a047;
+}
+
+:root[data-theme="loyverse"] .rs-login__error{
+    min-height:20px;
+    color:#e53935;
+}
+
+:root[data-theme="loyverse"] .rs-login__pad{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    padding:0;
+    border-top:1px solid #e0e0e0;
+    background:#e0e0e0;
+}
+
+:root[data-theme="loyverse"] .rs-login__key{
+    min-height:64px;
+    border:0;
+    border-radius:0;
+    background:#fff;
+    color:#212121;
+    font-size:26px;
+    font-weight:400;
+    box-shadow:none;
+}
+
+:root[data-theme="loyverse"] .rs-login__key:active{
+    background:#f5f5f5;
+}
+
+:root[data-theme="loyverse"] .rs-login__bottom,
+:root[data-theme="loyverse"] .rs-login__foot,
+:root[data-theme="loyverse"] .rs-login__net,
+:root[data-theme="loyverse"] .rs-login__clock{
+    color:#fff;
+}
+
+:root[data-theme="loyverse"] .rs-login__tool{
+    border:0;
+    background:rgb(255 255 255 / 0.16);
+    color:#fff;
+}
+
+:root[data-theme="loyverse"] .rs-login__lead{
+    width:100%;
+    color:#212121;
+    font-size:18px!important;
+    font-weight:500;
+    text-align:center;
+}
+
+:root[data-theme="loyverse"] .rs-login__bottom{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+}
+
+:root[data-theme="loyverse"] .rs-login__tool{
+    width:auto;
+    min-width:160px;
+    border-radius:2px;
+}

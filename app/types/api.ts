@@ -1,4 +1,4 @@
-import type {Employee,Hall,Category,Dish,ModifierGroup,DeleteReason,PayType,Discount,Order,Payment,KitchenTicket,KitchenState,SplitItem,Shift,CashMoveKind,ShiftReport,Expense,PeriodQuery,PeriodReport,Product,Unit,Warehouse,Supplier,Recipe,RecipeItem,StockDoc,StockDocKind,StockDocQuery,StockBalance,LowStockItem,MovementReport,DeliveryZone,Customer,Delivery,DeliveryStatus,DeliveryPayKind,DeliveryType,CancelReason,CourierSummary,Markup,CashShift,OrderDocument,StaffMember,RoleRef,Role,Right,KitchenStation,StopItem,RefKind,Table,Modifier,PayTypeKind,DiscountKind} from './index'
+import type {Employee,Hall,Category,Dish,ModifierGroup,DeleteReason,PayType,Discount,Order,Payment,KitchenTicket,KitchenState,SplitItem,Shift,CashMoveKind,ShiftReport,Expense,PeriodQuery,PeriodReport,Product,Unit,Warehouse,Supplier,Recipe,RecipeItem,StockDoc,StockDocKind,StockDocQuery,StockBalance,LowStockItem,MovementReport,DeliveryZone,Customer,Delivery,DeliveryStatus,DeliveryPayKind,DeliveryType,CancelReason,CourierSummary,Markup,CashShift,OrderDocument,StaffMember,RoleRef,Role,Right,KitchenStation,StopItem,RefKind,Table,Modifier,PayTypeKind,DiscountKind,Printer,PrinterKind,PrintResult,Dining,Tax,DishVariant} from './index'
 
 export class ApiError extends Error{
     status:number
@@ -12,16 +12,16 @@ export class ApiError extends Error{
 export type LoginResult={token:string,employee:Employee}
 export type MenuResult={categories:Category[],dishes:Dish[],modifierGroups:ModifierGroup[]}
 export type LineModifierInput={modifierId:number}
-export type AddLineInput={dishId:number,qty:number,modifiers?:LineModifierInput[],course?:number,seat?:number}
+export type AddLineInput={dishId:number,qty:number,modifiers?:LineModifierInput[],course?:number,seat?:number,variantId?:number}
 export type UpdateLineInput={qty?:number,modifiers?:LineModifierInput[],course?:number}
-export type OrderUpdate={tableId?:number,guests?:number,waiterId?:number}
+export type OrderUpdate={tableId?:number,guests?:number,waiterId?:number,dining?:Dining}
 export type SplitResult={from:Order,to:Order}
 export type ExpenseInput={category:string,amount:number,comment:string,date:string}
 
 export type ProductInput={name:string,unit:Unit,category:string,minStock:number,cost:number}
 export type SupplierInput={name:string,phone:string,inn:string}
 export type StockDocLineInput={productId:number,qty:number,price?:number}
-export type StockDocInput={kind:Exclude<StockDocKind,'sale'>,date:string,warehouseId:number,toWarehouseId?:number|null,supplierId?:number|null,reason?:string,comment?:string,responsible?:string,outputProductId?:number|null,outputQty?:number,lines:StockDocLineInput[]}
+export type StockDocInput={kind:Exclude<StockDocKind,'sale'|'refund'>,date:string,warehouseId:number,toWarehouseId?:number|null,supplierId?:number|null,reason?:string,comment?:string,responsible?:string,outputProductId?:number|null,outputQty?:number,lines:StockDocLineInput[]}
 export type MovementQuery={productId:number,from:string,to:string,warehouseId?:number|null}
 export type DeliveryInput={type?:DeliveryType,customerName:string,phone:string,address?:string,addressId?:number|null,comment:string,zoneId:number,desiredAt:string|null,payKind:DeliveryPayKind,changeFrom:number|null,useBonus?:number,lines:AddLineInput[]}
 export type DeliveryUpdate={customerName?:string,phone?:string,address?:string,addressId?:number|null,comment?:string,zoneId?:number,desiredAt?:string|null,payKind?:DeliveryPayKind,changeFrom?:number|null}
@@ -29,7 +29,7 @@ export type DeliveryQuery={active?:boolean,from?:string,to?:string}
 
 export type EmployeeInput={name:string,role:Role,pin?:string,active?:boolean,stationId?:number|null}
 export type CategoryInput={name:string,parentId:number|null,color:string,order:number}
-export type DishInput={name:string,price:number,categoryId:number,byWeight:boolean,modifierGroupIds:number[],stationId:number,cookMinutes:number,active:boolean}
+export type DishInput={name:string,price:number,categoryId:number,byWeight:boolean,modifierGroupIds:number[],stationId:number,cookMinutes:number,active:boolean,variants?:DishVariant[]}
 export type ModifierInput={id?:number,name:string,price:number}
 export type ModifierGroupInput={name:string,min:number,max:number,modifiers:ModifierInput[]}
 export type HallInput={name:string}
@@ -38,8 +38,10 @@ export type DeleteReasonInput={name:string,forPrinted:boolean,forUnprinted:boole
 export type PayTypeInput={name:string,kind:PayTypeKind}
 export type DiscountInput={name:string,kind:DiscountKind,value:number}
 export type DeliveryZoneInput={name:string,fee:number,minOrder:number}
-export type RefInputs={categories:CategoryInput,dishes:DishInput,modifierGroups:ModifierGroupInput,halls:HallInput,tables:TableInput,deleteReasons:DeleteReasonInput,payTypes:PayTypeInput,discounts:DiscountInput,markups:DiscountInput,deliveryZones:DeliveryZoneInput}
-export type RefItems={categories:Category,dishes:Dish,modifierGroups:ModifierGroup,halls:Hall,tables:Table,deleteReasons:DeleteReason,payTypes:PayType,discounts:Discount,markups:Markup,deliveryZones:DeliveryZone}
+export type TaxInput={name:string,rate:number,included:boolean,active:boolean}
+export type PrinterInput={name:string,address:string,kind:PrinterKind,main:boolean,active:boolean}
+export type RefInputs={categories:CategoryInput,dishes:DishInput,modifierGroups:ModifierGroupInput,halls:HallInput,tables:TableInput,deleteReasons:DeleteReasonInput,payTypes:PayTypeInput,discounts:DiscountInput,markups:DiscountInput,deliveryZones:DeliveryZoneInput,printers:PrinterInput,taxes:TaxInput}
+export type RefItems={categories:Category,dishes:Dish,modifierGroups:ModifierGroup,halls:Hall,tables:Table,deleteReasons:DeleteReason,payTypes:PayType,discounts:Discount,markups:Markup,deliveryZones:DeliveryZone,printers:Printer,taxes:Tax}
 export type StopInput={stop:boolean,remaining:number|null}
 export type BumpInput={orderId:number,packageNo:number,stationId?:number|null}
 
@@ -52,7 +54,7 @@ export interface Api{
     getDiscounts():Promise<Discount[]>
     getOpenOrders():Promise<Order[]>
     getOrder(id:number):Promise<Order>
-    createOrder(data:{tableId:number,guests:number}):Promise<Order>
+    createOrder(data:{tableId:number|null,guests:number,dining?:Dining}):Promise<Order>
     addLine(orderId:number,data:AddLineInput):Promise<Order>
     updateLine(orderId:number,lineId:number,data:UpdateLineInput):Promise<Order>
     deleteLine(orderId:number,lineId:number,reasonId:number):Promise<Order>
@@ -73,6 +75,11 @@ export interface Api{
     cancelPrecheck(orderId:number,reasonId:number):Promise<Order>
     pay(orderId:number,payments:Payment[]):Promise<Order>
     getClosedOrders():Promise<Order[]>
+    cancelOrder(orderId:number,reasonId:number|null):Promise<Order>
+    getTaxes():Promise<Tax[]>
+    refundOrder(orderId:number,items:SplitItem[],reasonId:number,managerPin?:string):Promise<Order>
+    getPrinters():Promise<Printer[]>
+    printDocument(printerId:number,document:OrderDocument):Promise<PrintResult>
     prepay(orderId:number,payments:Payment[]):Promise<Order>
     voidOrder(orderId:number,reasonId:number,managerPin?:string):Promise<Order>
     getKitchenQueue(stationId?:number|null):Promise<KitchenTicket[]>

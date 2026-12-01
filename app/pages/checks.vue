@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type {Order} from '~/types'
+import type {Order,SplitItem} from '~/types'
 import {ApiError} from '~/types/api'
 import {lineTotal} from '~/stores/order'
 import {useApi} from '~/api'
@@ -16,6 +16,9 @@ const busy=ref(false)
 const choosing=ref(false)
 const reasonId=ref<number|null>(null)
 const asking=ref(false)
+const refundFor=ref<Order|null>(null)
+const pendingRefund=ref<{items:SplitItem[],reasonId:number}|null>(null)
+const printer=usePrintStore()
 const timeFormatter=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'})
 
 const picked=computed(()=>orders.value.find(item=>item.id===pickedId.value)||null)
@@ -26,14 +29,24 @@ const pickedLines=computed(()=>{
     return picked.value.lines.filter(item=>!item.deleted)
 })
 const active=computed(()=>orders.value.filter(item=>!item.voided))
-const activeSum=computed(()=>active.value.reduce((acc,item)=>acc+item.total,0))
+const activeSum=computed(()=>active.value.reduce((acc,item)=>acc+item.total-(item.refunds||[]).reduce((sum,entry)=>sum+entry.amount,0),0))
 const voidedCount=computed(()=>orders.value.length-active.value.length)
 const reasons=computed(()=>refs.reasonsFor('printed'))
 const canVoid=computed(()=>picked.value!==null&&!picked.value.voided&&!busy.value)
+const canRefund=computed(()=>{
+    if(!canVoid.value||picked.value===null){
+        return false
+    }
+    const back=(picked.value.refunds||[]).reduce((sum,entry)=>sum+entry.amount,0)
+    return back<picked.value.total
+})
 
 function placeOf(order:Order){
     if(order.type==='delivery'){
         return 'Доставка'
+    }
+    if(order.tableId===null){
+        return 'С собой'
     }
     for(const item of hall.halls){
         const table=item.tables.find(entry=>entry.id===order.tableId)
@@ -98,6 +111,12 @@ async function confirmVoid(managerPin?:string){
     try{
         await useApi().voidOrder(order.id,reasonId.value,managerPin)
         notice.value='Чек №'+order.number+' аннулирован'
+        const list=await useApi().getOrderDocuments(order.id)
+        const found=list.filter(item=>item.kind==='void').pop()
+        if(found){
+            found.place=placeOf(order)
+            await printer.print(found)
+        }
         await load()
     }catch(caught){
         error.value=errorText(caught)
@@ -117,7 +136,52 @@ function chooseReason(id:number){
 
 function approved(pin:string){
     asking.value=false
+    if(pendingRefund.value){
+        sendRefund(pin)
+        return
+    }
     confirmVoid(pin)
+}
+
+function startRefund(){
+    error.value=''
+    notice.value=''
+    refundFor.value=picked.value
+}
+
+function askRefund(items:SplitItem[],reasonId:number){
+    pendingRefund.value={items,reasonId}
+    if(auth.can('order.void')){
+        sendRefund()
+        return
+    }
+    asking.value=true
+}
+
+async function sendRefund(managerPin?:string){
+    const order=refundFor.value
+    const pending=pendingRefund.value
+    if(!order||!pending){
+        return
+    }
+    busy.value=true
+    try{
+        await useApi().refundOrder(order.id,pending.items,pending.reasonId,managerPin)
+        notice.value='Возврат по чеку №'+order.number+' оформлен'
+        refundFor.value=null
+        pendingRefund.value=null
+        const list=await useApi().getOrderDocuments(order.id)
+        const found=list.filter(item=>item.kind==='refund').pop()
+        if(found){
+            found.place=placeOf(order)
+            await printer.print(found)
+        }
+        await load()
+    }catch(caught){
+        error.value=errorText(caught)
+        pendingRefund.value=null
+    }
+    busy.value=false
 }
 
 onChange(event=>{
@@ -175,16 +239,21 @@ onMounted(async()=>{
                         <AppMoney :value="lineTotal(line)"/>
                     </div>
                     <p class="flex justify-between font-bold pt-1"><span>Итого</span><AppMoney :value="picked.total"/></p>
+                    <p v-for="item in picked.refunds||[]" :key="item.id" class="rs-void-note pt-2">Возврат {{timeOf(item.at)}}, {{item.byName}}: {{item.lines.map(line=>line.name+' x'+line.qty).join(', ')}}, <AppMoney :value="item.amount"/> ({{item.reason}})</p>
                     <p v-if="picked.voided" class="rs-void-note pt-2">Аннулирован в {{timeOf(picked.voided.at)}}, {{picked.voided.byName}}: {{picked.voided.reason}}</p>
                 </template>
                 <p v-else class="rs-label">Выберите чек</p>
             </div>
             <ReasonDialog :open="choosing" title="Причина аннулирования" :reasons="reasons" @close="choosing=false" @choose="chooseReason"/>
-            <button v-if="!choosing" type="button" class="rs-key rs-key--no min-h-[52px]!" :disabled="!canVoid" @click="startVoid">Аннулировать чек</button>
+            <div v-if="!choosing" class="grid grid-cols-2 gap-1">
+                <button type="button" class="rs-key rs-key--fn min-h-[52px]!" :disabled="!canRefund" @click="startRefund">Возврат</button>
+                <button type="button" class="rs-key rs-key--no min-h-[52px]!" :disabled="!canVoid||!!(picked&&picked.refunds&&picked.refunds.length)" @click="startVoid">Аннулировать чек</button>
+            </div>
             <button type="button" class="rs-key min-h-[52px]!" aria-label="В меню" @click="navigateTo('/')">
                 <svg viewBox="0 0 40 40" class="rs-glyph" aria-hidden="true"><path d="M11 11l18 18M29 11L11 29"/></svg>
             </button>
         </aside>
-        <ManagerDialog :open="asking" right="order.void" @close="asking=false" @approved="approved"/>
+        <ManagerDialog :open="asking" right="order.void" @close="asking=false;pendingRefund=null" @approved="approved"/>
+        <RefundDialog :order="refundFor" :reasons="reasons" :busy="busy" @close="refundFor=null" @refund="askRefund"/>
     </section>
 </template>

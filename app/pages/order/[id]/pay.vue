@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import type {Payment} from '~/types'
+import type {Payment,OrderDocument,OrderDocumentKind} from '~/types'
+import {ApiError} from '~/types/api'
+import {useApi} from '~/api'
 
 definePageMeta({chrome:'own'})
 
@@ -13,6 +15,7 @@ const orderId=computed(()=>Number(route.params.id))
 const busy=ref(false)
 const error=ref('')
 const payment=ref<number|null>(null)
+const printer=usePrintStore()
 const prepayMode=computed(()=>route.query.mode==='prepay')
 
 const place=computed(()=>{
@@ -23,6 +26,9 @@ const place=computed(()=>{
         return 'Доставка'
     }
     const tableId=order.current.tableId
+    if(tableId===null){
+        return 'С собой'
+    }
     for(const item of hall.halls){
         const found=item.tables.find((table)=>table.id===tableId)
         if(found){
@@ -38,24 +44,88 @@ const waiter=computed(()=>{
     return ''
 })
 
+function localDocument(kind:OrderDocumentKind,payments:Payment[]):OrderDocument|null{
+    const current=order.current
+    if(!current){
+        return null
+    }
+    let amount=0
+    for(const item of payments){
+        amount+=item.amount
+    }
+    if(kind==='receipt'){
+        amount=current.total
+    }
+    let by=0
+    let byName=''
+    if(auth.employee){
+        by=auth.employee.id
+        byName=auth.employee.name
+    }
+    let title='Чек'
+    if(kind==='prepay'){
+        title='Предоплата'
+    }
+    return {id:0,orderId:current.id,orderNumber:current.number,kind,title,at:new Date().toISOString(),by,byName,amount,packageNo:null,seat:null,lines:current.lines.filter(item=>!item.deleted),payments,place:place.value}
+}
+
+async function printLast(kind:OrderDocumentKind,payments:Payment[]){
+    let found:OrderDocument|null=null
+    try{
+        const list=await useApi().getOrderDocuments(orderId.value)
+        for(const item of list){
+            if(item.kind===kind){
+                found=item
+            }
+        }
+    }catch(caught){
+        found=null
+    }
+    if(!found){
+        found=localDocument(kind,payments)
+    }
+    if(found){
+        found.place=place.value
+        await printer.print(found)
+    }
+}
+
+async function leave(){
+    if(order.current&&order.current.type==='delivery'){
+        await navigateTo('/delivery')
+    }else{
+        await navigateTo('/hall')
+    }
+}
+
 async function pay(payments:Payment[]){
     busy.value=true
     error.value=''
     try{
         if(prepayMode.value){
             await order.prepay(payments)
+            await printLast('prepay',payments)
             await back()
             busy.value=false
             return
         }
         await order.pay(payments)
-        if(order.current&&order.current.type==='delivery'){
-            await navigateTo('/delivery')
-        }else{
-            await navigateTo('/hall')
-        }
+        await printLast('receipt',payments)
+        await leave()
     }catch(caught){
-        if(caught instanceof Error){
+        if(caught instanceof ApiError&&caught.status===0){
+            let kind:OrderDocumentKind='receipt'
+            if(prepayMode.value){
+                kind='prepay'
+            }
+            const document=localDocument(kind,payments)
+            if(document){
+                document.title=document.title+', офлайн'
+                await printer.print(document)
+            }
+            order.clearPayments()
+            await leave()
+        }else if(caught instanceof Error){
             error.value=caught.message
         }else{
             error.value='Не удалось закрыть чек'

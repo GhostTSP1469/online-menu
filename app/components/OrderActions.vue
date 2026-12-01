@@ -1,9 +1,8 @@
 <script setup lang="ts">
 type Menu=''|'dop'|'zakaz'|'oplata'|'razbit'
 
-const props=defineProps<{canSend:boolean,hasSelection:boolean,locked:boolean,canPrecheck:boolean,canPay:boolean,canSplit:boolean,canMove:boolean,delivery:boolean,manySeats:boolean,canModifiers:boolean,total:number,seat:string,waiter:string,course:string,place:string,number:number,preset:number|null,hint:string,qtyFrame:boolean}>()
-const input=defineModel<string>('input',{default:''})
-const emit=defineEmits<{send:[],qty:[],dish:[],seat:[],remove:[],precheck:[],precheckSeats:[],cancelPrecheck:[],pay:[],prepay:[],back:[],discount:[],markup:[],modifiers:[],documents:[],courses:[],addSeat:[],move:[],split:[mode:'lines'|'seats'],erase:[wasEmpty:boolean]}>()
+const props=defineProps<{canSend:boolean,hasSelection:boolean,locked:boolean,canPrecheck:boolean,canPay:boolean,canSplit:boolean,canMove:boolean,delivery:boolean,manySeats:boolean,total:number,prepaid?:boolean,seat:string,waiter:string,course:string,place:string,number:number,preset:number|null,hint:string,qtyFrame:boolean}>()
+const emit=defineEmits<{send:[],qty:[],seat:[],remove:[],precheck:[],precheckSeats:[],cancelPrecheck:[],pay:[],prepay:[],cancelOrder:[],back:[],discount:[],markup:[],documents:[],courses:[],move:[],split:[mode:'lines'|'seats']}>()
 const sync=useSyncStore()
 const open=ref<Menu>('')
 const moneyFormatter=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})
@@ -27,7 +26,7 @@ function toggle(menu:Menu){
 </script>
 
 <template>
-    <aside class="rk-col" aria-label="Функции">
+    <aside class="rk-col rk-col--tall" aria-label="Функции">
         <div class="rk-side__top">
             <button type="button" class="rk-key" @click="emit('seat')">{{seat}}</button>        </div>
         <dl class="rk-info">
@@ -37,22 +36,17 @@ function toggle(menu:Menu){
             <div><dt class="inline">Заказ: </dt><dd class="inline">№ {{number}}</dd></div>
             <div><dt class="inline">Тип пакета: </dt><dd class="inline">Автоматически</dd></div>
         </dl>
-        <output v-if="input" class="rk-input" aria-label="Поле ввода"><span class="rk-input__value rk-input__value--on">{{input}}</span></output>
-        <output v-else-if="preset!==null" class="rk-input" data-testid="qty-preset" aria-label="Кол-во для следующего блюда"><span class="rk-input__note">Кол-во для следующего блюда</span><span class="rk-input__value rk-input__value--on">{{String(preset).replace('.',',')}}</span></output>
-        <output v-else class="rk-input" aria-label="Поле ввода"><span class="rk-input__value"></span></output>
-        <NumPad v-model="input" rk allow-dot :max-length="7" @erase="(wasEmpty)=>emit('erase',wasEmpty)"/>
+        <output v-if="preset!==null" class="rk-input" data-testid="qty-preset" aria-label="Кол-во для следующего блюда"><span class="rk-input__note">Кол-во для следующего блюда</span><span class="rk-input__value rk-input__value--on">{{String(preset).replace('.',',')}}</span></output>
         <div v-if="open==='dop'" class="rk-fn" role="group" aria-label="Доп">
             <button type="button" class="rk-key rk-key--back" aria-label="Назад в меню операций" @click="open=''">←</button>
             <button type="button" class="rk-key rk-key--func rk-key--xs" :disabled="locked" @click="emit('discount')">Скидки</button>
             <button type="button" class="rk-key rk-key--func rk-key--xs" :disabled="locked" @click="emit('markup')">Наценки</button>
-            <button type="button" class="rk-key rk-key--func rk-key--xs" :disabled="!canModifiers" @click="emit('modifiers')">Содержание</button>
-            <button type="button" class="rk-key rk-key--func rk-key--xs" :disabled="!hasSelection||locked" @click="emit('remove')">Удалить</button>
         </div>
         <div v-else-if="open==='zakaz'" class="rk-fn" role="group" aria-label="Заказ">
             <button type="button" class="rk-key rk-key--back" aria-label="Назад в меню операций" @click="open=''">←</button>
             <button type="button" class="rk-key rk-key--func rk-key--xs" @click="emit('documents')">Документы</button>
             <button type="button" class="rk-key rk-key--func rk-key--xs" @click="emit('courses')">Подача</button>
-            <button type="button" class="rk-key rk-key--func rk-key--xs" :disabled="locked" @click="emit('addSeat')">Добавить место</button>
+            <button v-if="!delivery" type="button" class="rk-key rk-key--stop rk-key--xs" :disabled="locked||prepaid" @click="emit('cancelOrder')">Удалить заказ</button>
             <button v-if="canMove&&!delivery" type="button" class="rk-key rk-key--func rk-key--xs" @click="emit('move')">Свойства заказа</button>
         </div>
         <div v-else-if="open==='oplata'" class="rk-fn" role="group" aria-label="Оплата">
@@ -69,7 +63,7 @@ function toggle(menu:Menu){
             <button type="button" class="rk-key rk-key--func rk-key--xs" :disabled="locked||!manySeats" @click="emit('split','seats')">Разбить по местам</button>
         </div>
         <div v-else class="rk-fn" role="group" aria-label="Меню операций">
-            <button type="button" class="rk-key rk-key--func" @click="emit('dish')">Блюдо</button>
+            <button type="button" class="rk-key rk-key--func" :disabled="!hasSelection||locked" @click="emit('remove')">Удалить</button>
             <button type="button" class="rk-key rk-key--func" :class="qtyFrame?'rk-key--frame':''" :disabled="locked" @click="emit('qty')">Кол-во</button>
             <button type="button" class="rk-key rk-key--func rk-key--big" @click="emit('seat')">Место</button>
             <button v-if="locked" type="button" class="rk-key rk-key--stop rk-key--sm" @click="emit('cancelPrecheck')">Отмена пречека</button>

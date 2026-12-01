@@ -4,7 +4,7 @@ import type {StockDocInput} from '~/types/api'
 import {docKindNames,docStatusNames,writeoffReasons} from '~/stores/warehouse'
 import {periodOf} from '~/stores/manager'
 
-type EditKind=Exclude<StockDocKind,'sale'>
+type EditKind=Exclude<StockDocKind,'sale'|'refund'>
 type FormLine={productId:number,qty:string,price:string}
 type PeriodKind='today'|'week'|'month'
 
@@ -30,7 +30,7 @@ const lines=ref<FormLine[]>([])
 const pickId=ref<number|null>(null)
 const periods:{key:PeriodKind,name:string}[]=[{key:'today',name:'Сегодня'},{key:'week',name:'Неделя'},{key:'month',name:'Месяц'}]
 const editKinds:EditKind[]=['supplier_order','receipt','expense_invoice','transfer','inventory','writeoff','supplier_return','processing']
-const kindShort:Record<StockDocKind,string>={receipt:'п/н',expense_invoice:'р/н',transfer:'в/п',inventory:'инв',writeoff:'с/п',supplier_return:'взп',supplier_order:'з/п',processing:'пер',sale:'реал'}
+const kindShort:Record<StockDocKind,string>={receipt:'п/н',expense_invoice:'р/н',transfer:'в/п',inventory:'инв',writeoff:'с/п',supplier_return:'взп',supplier_order:'з/п',processing:'пер',refund:'взв',sale:'реал'}
 const allKinds=Object.keys(docKindNames) as StockDocKind[]
 const dateFormatter=new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})
 
@@ -158,7 +158,7 @@ async function openDoc(id:number){
     await run(async()=>{
         const found=await warehouse.openDoc(id)
         editId.value=found.id
-        if(found.kind!=='sale'){
+        if(found.kind!=='sale'&&found.kind!=='refund'){
             kind.value=found.kind
         }
         date.value=found.date.slice(0,10)

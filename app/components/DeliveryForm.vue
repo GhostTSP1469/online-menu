@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type {Customer,DeliveryPayKind,DeliveryType} from '~/types'
+import type {Customer,DeliveryPayKind,DeliveryType,Dish} from '~/types'
 import type {DeliveryInput} from '~/types/api'
 import {payKindNames,deliveryStatusNames} from '~/stores/delivery'
 
-type Line={dishId:number,qty:number}
+type Line={dishId:number,qty:number,variantId?:number}
 
 const emit=defineEmits<{close:[],created:[id:number]}>()
 const delivery=useDeliveryStore()
@@ -43,7 +43,7 @@ const zone=computed(()=>{
 const subtotal=computed(()=>{
     let sum=0
     for(const line of lines.value){
-        sum+=priceOf(line.dishId)*line.qty
+        sum+=priceOf(line)*line.qty
     }
     return Math.round(sum*100)/100
 })
@@ -54,20 +54,36 @@ const fee=computed(()=>{
     return zone.value.fee
 })
 
-function priceOf(dishId:number){
-    const dish=menu.dishes.find((item)=>item.id===dishId)
+function variantOf(line:Line){
+    const dish=menu.dishes.find((item)=>item.id===line.dishId)
+    if(dish&&dish.variants&&line.variantId!==undefined){
+        return dish.variants.find((item)=>item.id===line.variantId)||null
+    }
+    return null
+}
+
+function priceOf(line:Line){
+    const variant=variantOf(line)
+    if(variant){
+        return variant.price
+    }
+    const dish=menu.dishes.find((item)=>item.id===line.dishId)
     if(dish){
         return dish.price
     }
     return 0
 }
 
-function nameOf(dishId:number){
-    const dish=menu.dishes.find((item)=>item.id===dishId)
-    if(dish){
-        return dish.name
+function nameOf(line:Line){
+    const dish=menu.dishes.find((item)=>item.id===line.dishId)
+    if(!dish){
+        return String(line.dishId)
     }
-    return String(dishId)
+    const variant=variantOf(line)
+    if(variant){
+        return dish.name+' '+variant.name
+    }
+    return dish.name
 }
 
 function dateOf(value:string){
@@ -120,13 +136,28 @@ async function pick(item:Customer){
     }
 }
 
-function addDish(dishId:number){
-    const same=lines.value.find((line)=>line.dishId===dishId)
+const variantDish=ref<Dish|null>(null)
+
+function addDish(dishId:number,variantId?:number){
+    const dish=menu.dishes.find((item)=>item.id===dishId)
+    if(dish&&dish.variants&&dish.variants.length&&variantId===undefined){
+        variantDish.value=dish
+        return
+    }
+    const same=lines.value.find((line)=>line.dishId===dishId&&line.variantId===variantId)
     if(same){
         same.qty++
         return
     }
-    lines.value.push({dishId,qty:1})
+    lines.value.push({dishId,qty:1,variantId})
+}
+
+function chooseVariant(variantId:number){
+    const dish=variantDish.value
+    variantDish.value=null
+    if(dish){
+        addDish(dish.id,variantId)
+    }
 }
 
 function minus(index:number){
@@ -181,7 +212,7 @@ async function save(){
     if(payKind.value==='cash'&&changeFrom.value!==''){
         change=Number(changeFrom.value)
     }
-    const data:DeliveryInput={type:type.value,customerName:name.value.trim(),phone:phone.value.trim(),address:address.value.trim(),comment:comment.value.trim(),zoneId:zoneId.value,desiredAt:desiredAt(),payKind:payKind.value,changeFrom:change,lines:lines.value.map((line)=>({dishId:line.dishId,qty:line.qty}))}
+    const data:DeliveryInput={type:type.value,customerName:name.value.trim(),phone:phone.value.trim(),address:address.value.trim(),comment:comment.value.trim(),zoneId:zoneId.value,desiredAt:desiredAt(),payKind:payKind.value,changeFrom:change,lines:lines.value.map((line)=>({dishId:line.dishId,qty:line.qty,variantId:line.variantId}))}
     if(useBonus.value&&customer.value&&customer.value.bonus>0){
         data.useBonus=customer.value.bonus
     }
@@ -272,15 +303,16 @@ onMounted(async()=>{
                 <h2 class="dl-caps">Состав заказа</h2>
                 <CategoryBar v-model="categoryId" :categories="menu.categories"/>
                 <DishGrid :dishes="dishes" :locked="false" class="flex-1" @add="addDish"/>
+                <VariantDialog :dish="variantDish" @close="variantDish=null" @choose="chooseVariant"/>
             </div>
             <section class="flex flex-col gap-3 min-h-0" aria-label="Состав заказа">
                 <div class="overflow-auto min-h-0 flex-1 flex flex-col">
                     <p v-if="lines.length===0" class="dl-muted dl-empty px-3 py-3 text-sm">+ Блюдо (выберите в меню слева)</p>
-                    <div v-for="(line,index) in lines" :key="line.dishId" class="flex items-center gap-2 py-2 border-b dl-row">
-                        <span class="flex-1">{{nameOf(line.dishId)}}<span class="block text-sm dl-muted"><AppMoney :value="priceOf(line.dishId)*line.qty"/></span></span>
-                        <button type="button" class="dl-qty" :aria-label="'Меньше '+nameOf(line.dishId)" @click="minus(index)">−</button>
+                    <div v-for="(line,index) in lines" :key="line.dishId+'-'+(line.variantId||0)" class="flex items-center gap-2 py-2 border-b dl-row">
+                        <span class="flex-1">{{nameOf(line)}}<span class="block text-sm dl-muted"><AppMoney :value="priceOf(line)*line.qty"/></span></span>
+                        <button type="button" class="dl-qty" :aria-label="'Меньше '+nameOf(line)" @click="minus(index)">−</button>
                         <span class="tabular-nums w-6 text-center">{{line.qty}}</span>
-                        <button type="button" class="dl-qty" :aria-label="'Больше '+nameOf(line.dishId)" @click="line.qty++">+</button>
+                        <button type="button" class="dl-qty" :aria-label="'Больше '+nameOf(line)" @click="line.qty++">+</button>
                     </div>
                 </div>
                 <h2 class="dl-caps">Оплата заказа</h2>

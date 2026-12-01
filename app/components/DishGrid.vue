@@ -33,6 +33,7 @@ function labelOf(dish:Dish){
                 <span v-if="left(dish)!==null" class="rc-left" :class="(left(dish) as number)<=3?'rc-left--low':''" aria-hidden="true">{{left(dish)}} порц.</span>
                 <span class="font-semibold" :class="left(dish)!==null?'pr-16':''">{{dish.name}}</span>
                 <span v-if="dish.stop" class="text-sm">Стоп</span>
+                <span v-else-if="dish.variants&&dish.variants.length" class="text-base">от <AppMoney :value="Math.min(...dish.variants.map(item=>item.price))"/></span>
                 <AppMoney v-else :value="dish.price" class="text-base"/>
             </TileButton>
         </div>

@@ -1,5 +1,5 @@
 import {defineStore} from 'pinia'
-import {ref} from 'vue'
+import {ref,computed} from 'vue'
 import type {Hall,Order,TableStatus} from '~/types'
 import {useApi} from '~/api'
 import {onChange} from '~/api/sync'
@@ -64,5 +64,7 @@ export const useHallStore=defineStore('hall',()=>{
         }
     })
 
-    return {halls,orders,currentHallId,loading,load,loadHalls,ordersOfTable,tableStatus}
+    const takeaway=computed(()=>orders.value.filter(item=>item.tableId===null&&item.type!=='delivery'&&item.status!=='closed'))
+
+    return {halls,orders,takeaway,currentHallId,loading,load,loadHalls,loadOrders,ordersOfTable,tableStatus}
 })

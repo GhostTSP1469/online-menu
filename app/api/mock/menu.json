@@ -107,6 +107,12 @@
             "name": "Лимонады",
             "parentId": null,
             "color": "#7a6a8a"
+        },
+        {
+            "id": 19,
+            "name": "Кальяны",
+            "parentId": null,
+            "color": "#6a5a7a"
         }
     ],
     "dishes": [
@@ -116,7 +122,8 @@
             "name": "Овощная нарезка",
             "price": 18,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/salads-1.webp"
         },
         {
             "id": 2,
@@ -124,7 +131,8 @@
             "name": "Цезарь с курицей",
             "price": 21,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/salads-2.webp"
         },
         {
             "id": 3,
@@ -132,7 +140,8 @@
             "name": "Оливье",
             "price": 17,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/salads-3.webp"
         },
         {
             "id": 4,
@@ -140,7 +149,8 @@
             "name": "Каприз",
             "price": 19,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/salads-4.webp"
         },
         {
             "id": 5,
@@ -148,7 +158,8 @@
             "name": "Салат греческий",
             "price": 19,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/salads-5.webp"
         },
         {
             "id": 6,
@@ -156,7 +167,8 @@
             "name": "Телятина с баклажаном",
             "price": 19,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/salads-6.webp"
         },
         {
             "id": 7,
@@ -164,7 +176,8 @@
             "name": "Чипсоны с ананасом",
             "price": 19,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/salads-7.webp"
         },
         {
             "id": 8,
@@ -172,7 +185,8 @@
             "name": "Тайский",
             "price": 25,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/salads-8.webp"
         },
         {
             "id": 9,
@@ -180,7 +194,8 @@
             "name": "Шакароб",
             "price": 18,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/salads-9.webp"
         },
         {
             "id": 10,
@@ -188,7 +203,8 @@
             "name": "Курица в кисло-сладком соусе",
             "price": 18,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/salads-10.webp"
         },
         {
             "id": 11,
@@ -196,7 +212,8 @@
             "name": "Тыквенный крем-суп",
             "price": 17,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/soups-11.webp"
         },
         {
             "id": 12,
@@ -204,7 +221,8 @@
             "name": "Борщ со сметаной",
             "price": 14,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/soups-12.webp"
         },
         {
             "id": 13,
@@ -212,7 +230,8 @@
             "name": "Пельмешки",
             "price": 15,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/soups-13.webp"
         },
         {
             "id": 14,
@@ -220,7 +239,8 @@
             "name": "Куриный суп с лапшой",
             "price": 14,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/soups-14.webp"
         },
         {
             "id": 15,
@@ -228,7 +248,8 @@
             "name": "Суп чечевичный",
             "price": 16,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/soups-15.webp"
         },
         {
             "id": 16,
@@ -236,7 +257,8 @@
             "name": "Суп аргентинский",
             "price": 19,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/soups-16.webp"
         },
         {
             "id": 17,
@@ -244,7 +266,8 @@
             "name": "Кукурузный крем-суп",
             "price": 19,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/soups-17.webp"
         },
         {
             "id": 18,
@@ -252,7 +275,8 @@
             "name": "Сырный крем-суп",
             "price": 21,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/soups-18.webp"
         },
         {
             "id": 19,
@@ -260,7 +284,8 @@
             "name": "Суп с фрикадельками",
             "price": 18,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/soups-19.webp"
         },
         {
             "id": 20,
@@ -268,7 +293,8 @@
             "name": "Том ям с креветками",
             "price": 70,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/soups-20.webp"
         },
         {
             "id": 21,
@@ -276,7 +302,8 @@
             "name": "Грибной суп",
             "price": 28,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/soups-21.webp"
         },
         {
             "id": 22,
@@ -284,7 +311,8 @@
             "name": "Том ям с курицей",
             "price": 50,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/soups-22.webp"
         },
         {
             "id": 23,
@@ -292,7 +320,8 @@
             "name": "Табака 1000 г",
             "price": 49,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-23.webp"
         },
         {
             "id": 24,
@@ -300,7 +329,8 @@
             "name": "Табака 500 г",
             "price": 29,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-23.webp"
         },
         {
             "id": 25,
@@ -308,7 +338,8 @@
             "name": "Мясо по-французски",
             "price": 34,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-24.webp"
         },
         {
             "id": 26,
@@ -316,7 +347,8 @@
             "name": "Мясо по-самаркандски",
             "price": 34,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-25.webp"
         },
         {
             "id": 27,
@@ -324,7 +356,8 @@
             "name": "Бефстроганов",
             "price": 29,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-26.webp"
         },
         {
             "id": 28,
@@ -332,7 +365,8 @@
             "name": "Мясо по-домашнему",
             "price": 29,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-27.webp"
         },
         {
             "id": 29,
@@ -340,7 +374,8 @@
             "name": "Курица карри",
             "price": 32,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-28.webp"
         },
         {
             "id": 30,
@@ -348,7 +383,8 @@
             "name": "Куриная грудка",
             "price": 28,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-29.webp"
         },
         {
             "id": 31,
@@ -356,7 +392,8 @@
             "name": "Ала-банбей",
             "price": 29,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-30.webp"
         },
         {
             "id": 32,
@@ -364,7 +401,8 @@
             "name": "Курица пикато",
             "price": 39,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-31.webp"
         },
         {
             "id": 33,
@@ -372,7 +410,8 @@
             "name": "Лагман с говядиной",
             "price": 38,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-32.webp"
         },
         {
             "id": 34,
@@ -380,7 +419,8 @@
             "name": "Лагман с курицей",
             "price": 36,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-33.webp"
         },
         {
             "id": 35,
@@ -388,7 +428,8 @@
             "name": "Филе миньон",
             "price": 45,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-34.webp"
         },
         {
             "id": 36,
@@ -396,7 +437,8 @@
             "name": "Чикен пармезан",
             "price": 45,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-35.webp"
         },
         {
             "id": 37,
@@ -404,7 +446,8 @@
             "name": "Стейк жареный",
             "price": 38,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-36.webp"
         },
         {
             "id": 38,
@@ -412,7 +455,8 @@
             "name": "Чили чиз фрайз",
             "price": 43,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-37.webp"
         },
         {
             "id": 39,
@@ -420,7 +464,8 @@
             "name": "Куриное ассорти",
             "price": 60,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-38.webp"
         },
         {
             "id": 40,
@@ -428,7 +473,8 @@
             "name": "Крылышки в кисло-сладком соусе",
             "price": 36,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-39.webp"
         },
         {
             "id": 41,
@@ -436,7 +482,8 @@
             "name": "Курица по-мексикански",
             "price": 29,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-40.webp"
         },
         {
             "id": 42,
@@ -444,7 +491,8 @@
             "name": "Котлеты по-киевски",
             "price": 29,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-41.webp"
         },
         {
             "id": 43,
@@ -452,7 +500,8 @@
             "name": "Шашлычки с телятиной",
             "price": 34,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-42.webp"
         },
         {
             "id": 44,
@@ -460,7 +509,8 @@
             "name": "Куриные шашлычки",
             "price": 29,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/main-43.webp"
         },
         {
             "id": 45,
@@ -468,7 +518,8 @@
             "name": "Шашлык ассорти",
             "price": 59,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/shashlik-44.webp"
         },
         {
             "id": 46,
@@ -476,7 +527,8 @@
             "name": "Пицца мясная",
             "price": 48,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-45.webp"
         },
         {
             "id": 47,
@@ -484,7 +536,8 @@
             "name": "Пицца от шефа",
             "price": 64,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-46.webp"
         },
         {
             "id": 48,
@@ -492,7 +545,8 @@
             "name": "Четыре сыра",
             "price": 54,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-47.webp"
         },
         {
             "id": 49,
@@ -500,7 +554,8 @@
             "name": "Пицца ассорти",
             "price": 49,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-48.webp"
         },
         {
             "id": 50,
@@ -508,7 +563,8 @@
             "name": "Пицца Маргарита",
             "price": 34,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-49.webp"
         },
         {
             "id": 51,
@@ -516,7 +572,8 @@
             "name": "Пицца Набережная",
             "price": 58,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-50.webp"
         },
         {
             "id": 52,
@@ -524,7 +581,8 @@
             "name": "Четыре сезона",
             "price": 59,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-51.webp"
         },
         {
             "id": 53,
@@ -532,7 +590,8 @@
             "name": "Гавайская пицца",
             "price": 45,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-52.webp"
         },
         {
             "id": 54,
@@ -540,7 +599,8 @@
             "name": "Пепперони",
             "price": 44,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-53.webp"
         },
         {
             "id": 55,
@@ -548,7 +608,8 @@
             "name": "Пицца куриная",
             "price": 39,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-54.webp"
         },
         {
             "id": 56,
@@ -556,7 +617,8 @@
             "name": "BBQ чикен пицца",
             "price": 43,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-55.webp"
         },
         {
             "id": 57,
@@ -564,7 +626,8 @@
             "name": "Филе стейк пицца",
             "price": 45,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-56.webp"
         },
         {
             "id": 58,
@@ -572,7 +635,8 @@
             "name": "Тако пицца",
             "price": 45,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pizza-57.webp"
         },
         {
             "id": 59,
@@ -580,7 +644,8 @@
             "name": "Чикен бургер",
             "price": 35,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/burgers-58.webp"
         },
         {
             "id": 60,
@@ -588,7 +653,8 @@
             "name": "Двойной Тенчбургер",
             "price": 39,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/burgers-59.webp"
         },
         {
             "id": 61,
@@ -596,7 +662,8 @@
             "name": "Гамбургер классик",
             "price": 38,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/burgers-60.webp"
         },
         {
             "id": 62,
@@ -604,7 +671,8 @@
             "name": "Чиз стейк",
             "price": 42,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/burgers-61.webp"
         },
         {
             "id": 63,
@@ -612,7 +680,8 @@
             "name": "Куриный бургер",
             "price": 12,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/burgers-62.webp"
         },
         {
             "id": 64,
@@ -620,7 +689,8 @@
             "name": "Барбекю бургер",
             "price": 28,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/burgers-63.webp"
         },
         {
             "id": 65,
@@ -628,7 +698,8 @@
             "name": "Кесадилья с курицей",
             "price": 24,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/sandwiches-64.webp"
         },
         {
             "id": 66,
@@ -636,7 +707,8 @@
             "name": "Сэндвич булочки",
             "price": 36,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/sandwiches-65.webp"
         },
         {
             "id": 67,
@@ -644,7 +716,8 @@
             "name": "Фили чизстейк",
             "price": 29,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/sandwiches-66.webp"
         },
         {
             "id": 68,
@@ -652,7 +725,8 @@
             "name": "Бурито",
             "price": 40,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/sandwiches-67.webp"
         },
         {
             "id": 69,
@@ -660,7 +734,8 @@
             "name": "Филадельфия",
             "price": 22,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/sandwiches-68.webp"
         },
         {
             "id": 70,
@@ -668,7 +743,8 @@
             "name": "Клаб сэндвич",
             "price": 17,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/sandwiches-69.webp"
         },
         {
             "id": 71,
@@ -676,7 +752,8 @@
             "name": "Крылышки KFC",
             "price": 29,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/crunches-70.webp"
         },
         {
             "id": 72,
@@ -684,7 +761,8 @@
             "name": "Стрипсы",
             "price": 24,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/crunches-71.webp"
         },
         {
             "id": 73,
@@ -692,7 +770,8 @@
             "name": "Наггетсы",
             "price": 22,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/crunches-72.webp"
         },
         {
             "id": 74,
@@ -700,7 +779,8 @@
             "name": "Крылышки Баффало",
             "price": 25,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/crunches-73.webp"
         },
         {
             "id": 75,
@@ -708,7 +788,8 @@
             "name": "Классический стейк",
             "price": 45,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/steak-74.webp"
         },
         {
             "id": 76,
@@ -716,7 +797,8 @@
             "name": "Тибон",
             "price": 65,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/steak-75.webp"
         },
         {
             "id": 77,
@@ -724,7 +806,8 @@
             "name": "Миньон",
             "price": 49,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/steak-76.webp"
         },
         {
             "id": 78,
@@ -756,7 +839,8 @@
             "name": "Картошка фри",
             "price": 10,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/sides-77.webp"
         },
         {
             "id": 82,
@@ -772,7 +856,8 @@
             "name": "Красный бархат",
             "price": 24,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/desserts-78.webp"
         },
         {
             "id": 84,
@@ -780,7 +865,8 @@
             "name": "Сникерс",
             "price": 24,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/desserts-79.webp"
         },
         {
             "id": 85,
@@ -788,7 +874,8 @@
             "name": "Чизкейк",
             "price": 19,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/desserts-80.webp"
         },
         {
             "id": 86,
@@ -796,7 +883,8 @@
             "name": "Малиновый бокал",
             "price": 19,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/desserts-81.webp"
         },
         {
             "id": 87,
@@ -1212,7 +1300,8 @@
             "name": "Торт Фантазия",
             "price": 22,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/desserts-82.webp"
         },
         {
             "id": 139,
@@ -1220,7 +1309,8 @@
             "name": "Форель запечённая",
             "price": 59,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/fish-83.webp"
         },
         {
             "id": 140,
@@ -1228,7 +1318,8 @@
             "name": "Форель жареная",
             "price": 64,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/fish-83.webp"
         },
         {
             "id": 141,
@@ -1236,7 +1327,8 @@
             "name": "Растик фрайс",
             "price": 26,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/potato-84.webp"
         },
         {
             "id": 142,
@@ -1244,7 +1336,8 @@
             "name": "Суприм",
             "price": 29,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/potato-85.webp"
         },
         {
             "id": 143,
@@ -1252,7 +1345,8 @@
             "name": "Картофель барбекю",
             "price": 27,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/potato-86.webp"
         },
         {
             "id": 144,
@@ -1260,7 +1354,8 @@
             "name": "Пенне арабьята",
             "price": 44,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pasta-87.webp"
         },
         {
             "id": 145,
@@ -1268,7 +1363,8 @@
             "name": "Болоньезе",
             "price": 32,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pasta-88.webp"
         },
         {
             "id": 146,
@@ -1276,7 +1372,8 @@
             "name": "Альфредо",
             "price": 49,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pasta-89.webp"
         },
         {
             "id": 147,
@@ -1284,7 +1381,48 @@
             "name": "Карбонара",
             "price": 34,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/pasta-90.webp"
+        },
+        {
+            "id": 148,
+            "categoryId": 19,
+            "name": "Кальян классический",
+            "price": 90,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 149,
+            "categoryId": 19,
+            "name": "Кальян на грейпфруте",
+            "price": 120,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 150,
+            "categoryId": 19,
+            "name": "Кальян на ананасе",
+            "price": 150,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 151,
+            "categoryId": 19,
+            "name": "Кальян премиум",
+            "price": 130,
+            "stop": false,
+            "station": "bar"
+        },
+        {
+            "id": 152,
+            "categoryId": 19,
+            "name": "Замена чаши",
+            "price": 60,
+            "stop": false,
+            "station": "bar"
         }
     ]
 }

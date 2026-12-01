@@ -8,10 +8,7 @@ const auth=useAuthStore()
 const route=useRoute()
 const title=useState<{path:string,text:string}>('rs-title',()=>({path:'',text:''}))
 const mode=ref<Mode>('edit')
-const code=ref('')
-const hint=ref('')
 const details=ref(false)
-const keys=['7','8','9','4','5','6','1','2','3','0','.']
 const timeFormatter=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'})
 
 const currentHall=computed(()=>hall.halls.find((item)=>item.id===hall.currentHallId))
@@ -33,8 +30,25 @@ const cards=computed(()=>{
             list.push({order,label,table:table.name})
         })
     }
+    hall.takeaway.forEach((order,index)=>{
+        list.push({order,label:'С собой '+(index+1),table:'С собой'})
+    })
     return list
 })
+const busy=ref(false)
+
+async function takeaway(){
+    if(busy.value){
+        return
+    }
+    busy.value=true
+    try{
+        const created=await useOrderStore().create(null,1,'takeaway')
+        await navigateTo('/order/'+created.id)
+    }catch(caught){
+        busy.value=false
+    }
+}
 const heading=computed(()=>{
     let hallName=''
     if(currentHall.value){
@@ -77,33 +91,6 @@ function money(value:number){
     return value.toFixed(2)
 }
 
-function press(key:string){
-    hint.value=''
-    if(code.value.length>=6){
-        return
-    }
-    code.value=code.value+key
-}
-
-function erase(){
-    hint.value=''
-    code.value=code.value.slice(0,-1)
-}
-
-function findTable(name:string){
-    const own=tables.value.find((item)=>item.name===name)
-    if(own){
-        return own
-    }
-    for(const item of hall.halls){
-        const found=item.tables.find((one)=>one.name===name)
-        if(found){
-            return found
-        }
-    }
-    return null
-}
-
 async function openCard(order:Order){
     if(mode.value==='close'){
         await navigateTo('/order/'+order.id+'/pay')
@@ -118,43 +105,6 @@ async function openTable(id:number){
         return
     }
     await navigateTo('/table/'+id)
-}
-
-async function confirm(){
-    const parts=code.value.split('.')
-    const name=parts[0]
-    if(!name){
-        hint.value='Введите номер стола'
-        return
-    }
-    const table=findTable(name)
-    if(!table){
-        hint.value='Нет стола '+name
-        code.value=''
-        return
-    }
-    const index=Number(parts[1])
-    if(index>0){
-        const order=hall.ordersOfTable(table.id)[index-1]
-        if(order){
-            await openCard(order)
-            return
-        }
-    }
-    await openTable(table.id)
-}
-
-async function cancel(){
-    if(code.value||hint.value){
-        code.value=''
-        hint.value=''
-        return
-    }
-    if(mode.value!=='edit'){
-        mode.value='edit'
-        return
-    }
-    await navigateTo('/')
 }
 
 function toggle(next:Mode){
@@ -206,21 +156,11 @@ onMounted(async()=>{
             <p v-if="mode!=='pick'&&cards.length===0" class="px-2 rs-note font-bold" role="status">В зале нет открытых заказов</p>
             <HallMap class="flex-1" :tables="tables" @select="openTable"/>
         </div>
-        <aside class="rs-side" aria-label="Клавиатура">
-            <output class="rs-field" :class="hint?'rs-field--hint':''" aria-live="polite">{{hint||code}}</output>
-            <div class="rs-numpad">
-                <button v-for="key in keys" :key="key" type="button" class="rs-key rs-key--num" @click="press(key)">{{key}}</button>
-                <button type="button" class="rs-key rs-key--num" aria-label="Стереть" @click="erase">Удл</button>
-            </div>
+        <aside class="rs-side" aria-label="Действия">
             <div class="rs-pair">
-                <button type="button" class="rs-key rs-key--go" aria-label="Подтвердить" :disabled="code===''" @click="confirm">
-                    <svg viewBox="0 0 40 40" class="rs-glyph" aria-hidden="true"><path d="M9 21l7 7 15-16"/></svg>
-                </button>
-                <button type="button" class="rs-key rs-key--no" aria-label="Отмена" @click="cancel">
-                    <svg viewBox="0 0 40 40" class="rs-glyph" aria-hidden="true"><path d="M11 11l18 18M29 11L11 29"/></svg>
-                </button>
                 <button type="button" class="rs-key rs-key--go" :disabled="!canCreate" :aria-pressed="mode==='pick'" @click="toggle('pick')">Создание заказа</button>
                 <button type="button" class="rs-key rs-key--fn" :disabled="!canPay" :aria-pressed="mode==='close'" @click="toggle('close')">Закрыть заказ</button>
+                <button type="button" class="rs-key rs-key--go" :disabled="!canCreate||busy" @click="takeaway">С собой</button>
                 <button type="button" class="rs-key rs-key--fn rs-key--small" :aria-pressed="details" @click="details=!details">Подробнее</button>
                 <button type="button" class="rs-key rs-key--fn rs-key--small" @click="navigateTo('/')">Главное меню</button>
             </div>

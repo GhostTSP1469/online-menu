@@ -96,9 +96,6 @@ onMounted(async()=>{
                     <button type="button" class="rs-key rs-key--dark w-17 h-15" aria-label="Обновить" title="Обновить" @click="refresh">
                         <svg viewBox="0 0 40 40" class="rs-glyph" aria-hidden="true"><path d="M31 20a11 11 0 1 1-3.2-7.8"/><path d="M29 5v8h-8"/></svg>
                     </button>
-                    <button type="button" class="rs-key rs-key--no w-17 h-15" aria-label="Блокировка" title="Блокировка" @click="exit">
-                        <svg viewBox="0 0 40 40" class="rs-glyph" aria-hidden="true"><rect x="10" y="18" width="20" height="15"/><path d="M14 18v-5a6 6 0 0 1 12 0v5"/></svg>
-                    </button>
                     <button type="button" class="rs-key rs-key--no w-17 h-15" aria-label="Выход" title="Выход" @click="exit">
                         <svg viewBox="0 0 40 40" class="rs-glyph" aria-hidden="true"><path d="M11 11l18 18M29 11L11 29"/></svg>
                     </button>

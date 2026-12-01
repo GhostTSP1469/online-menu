@@ -1,5 +1,9 @@
 <template>
+    <NuxtPwaManifest/>
     <NuxtLayout>
         <NuxtPage/>
     </NuxtLayout>
+    <ClientOnly>
+        <PrintPaper/>
+    </ClientOnly>
 </template>

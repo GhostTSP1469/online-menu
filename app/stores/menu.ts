@@ -4,6 +4,21 @@ import type {Category,Dish,ModifierGroup,StopItem} from '~/types'
 import {useApi} from '~/api'
 import {onChange} from '~/api/sync'
 
+const letters:Record<string,string>={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'y',ь:'',э:'e',ю:'u',я:'ya'}
+
+function toLatin(text:string){
+    let result=''
+    for(const char of text){
+        const mapped=letters[char]
+        if(mapped===undefined){
+            result+=char
+        }else{
+            result+=mapped
+        }
+    }
+    return result.replace(/c/g,'k').replace(/x/g,'ks').replace(/[^a-z0-9]/g,'')
+}
+
 export const useMenuStore=defineStore('menu',()=>{
     const categories=ref<Category[]>([])
     const dishes=ref<Dish[]>([])
@@ -42,7 +57,11 @@ export const useMenuStore=defineStore('menu',()=>{
         if(!query){
             return []
         }
-        return activeDishes.value.filter(item=>item.name.toLowerCase().includes(query))
+        const latin=toLatin(query)
+        return activeDishes.value.filter(item=>{
+            const name=item.name.toLowerCase()
+            return name.includes(query)||toLatin(name).includes(latin)
+        })
     }
 
     function dishById(id:number){

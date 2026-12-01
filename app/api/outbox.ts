@@ -14,7 +14,7 @@ let flushing=false
 let lastError=''
 let watching=false
 
-const onlineOnly=['voidOrder','createEmployee','updateEmployee','deleteEmployee']
+const onlineOnly=['voidOrder','createEmployee','updateEmployee','deleteEmployee','printDocument','refundOrder']
 
 function hasSecret(name:string,args:unknown[]){
     if(onlineOnly.includes(name)){
@@ -186,6 +186,16 @@ export function withOutbox(api:Api):Api{
         result[name]=async(...args:unknown[])=>{
             if(!isOnline()){
                 throw enqueue(name,args)
+            }
+            if(name==='printDocument'){
+                try{
+                    return await method(...args)
+                }catch(error){
+                    if(error instanceof ApiError&&error.status===0){
+                        throw enqueue(name,args)
+                    }
+                    throw error
+                }
             }
             if(readQueue().length){
                 await flush()

@@ -2,10 +2,10 @@
 import type {Order,OrderLine,Payment} from '~/types'
 import {lineTotal} from '~/stores/order'
 
-const props=withDefaults(defineProps<{order:Order,locked:boolean,place?:string,waiter?:string,payMode?:boolean,canModifiers?:boolean,modifierMode?:boolean,payments?:Payment[],paid?:number,change?:number}>(),{place:'',waiter:'',payMode:false,canModifiers:false,modifierMode:false,payments:()=>[],paid:0,change:0})
+const props=withDefaults(defineProps<{order:Order,locked:boolean,place?:string,waiter?:string,payMode?:boolean,payments?:Payment[],paid?:number,change?:number}>(),{place:'',waiter:'',payMode:false,payments:()=>[],paid:0,change:0})
 const selected=defineModel<number|null>({default:null})
 const payment=defineModel<number|null>('payment',{default:null})
-const emit=defineEmits<{menu:[],modifiers:[]}>()
+const emit=defineEmits<{menu:[]}>()
 const refs=useRefStore()
 const menu=useMenuStore()
 const body=ref<HTMLElement|null>(null)
@@ -182,17 +182,74 @@ function choosePayment(index:number){
 
 function scroll(step:number){
     const element=body.value
-    if(element){
+    if(!element){
+        return
+    }
+    const list:OrderLine[]=[]
+    for(const group of groups.value){
+        for(const line of group.lines){
+            if(!line.deleted){
+                list.push(line)
+            }
+        }
+    }
+    if(props.locked||props.payMode||list.length===0){
         element.scrollBy({top:step*(element.clientHeight-21)})
+        return
+    }
+    const row=element.querySelector('.rc-receipt__line')
+    let size=1
+    if(row&&row.clientHeight>0){
+        size=Math.max(1,Math.floor((element.clientHeight-21)/row.clientHeight)-1)
+    }
+    const current=list.findIndex(line=>line.id===selected.value)
+    let index=0
+    if(current===-1){
+        if(step>0){
+            index=0
+        }else{
+            index=list.length-1
+        }
+    }else{
+        index=Math.min(list.length-1,Math.max(0,current+step*size))
+    }
+    const target=list[index]
+    if(!target){
+        return
+    }
+    selected.value=target.id
+    nextTick(()=>{
+        const button=element.querySelector('[aria-pressed="true"].rc-receipt__line')
+        if(button){
+            button.scrollIntoView({block:'nearest'})
+        }
+    })
+}
+
+function onKey(event:KeyboardEvent){
+    if(event.key!=='PageUp'&&event.key!=='PageDown'){
+        return
+    }
+    const target=event.target
+    if(target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement){
+        return
+    }
+    event.preventDefault()
+    if(event.key==='PageUp'){
+        scroll(-1)
+    }else{
+        scroll(1)
     }
 }
 
 onMounted(()=>{
+    window.addEventListener('keydown',onKey)
     timer=setInterval(()=>{
         now.value=new Date()
     },10000)
 })
 onBeforeUnmount(()=>{
+    window.removeEventListener('keydown',onKey)
     clearInterval(timer)
 })
 </script>
@@ -204,7 +261,7 @@ onBeforeUnmount(()=>{
             <div class="rk-head__info">
                 <span>{{dateFormatter.format(opened)}} {{timeFormatter.format(opened)}}</span>
                 <span>{{dateFormatter.format(now)}} {{timeFormatter.format(now).replace(':',' ')}}</span>
-                <span class="flex justify-between gap-2"><span class="truncate">{{place}}, № {{order.number}}</span><span>*/{{order.guests}}</span></span>
+                <span class="flex justify-between gap-2"><span class="truncate">{{place}}, № {{order.number}}<template v-if="order.dining==='takeaway'">, с собой</template></span><span>*/{{order.guests}}</span></span>
             </div>
             <dl class="rk-head__sums">
                 <dt>{{firstLabel}}</dt>
@@ -232,13 +289,6 @@ onBeforeUnmount(()=>{
                             <span class="rk-row__sum min-w-16">{{sumOf(line)}}</span>
                             <span class="rk-row__seat"><template v-if="seatList.length>1">{{line.seat}}</template></span>
                         </button>
-                        <p v-for="modifier in line.modifiers" :key="modifier.modifierId" class="rk-sub" :class="rowClass(line)">
-                            <span class="rk-sub__mark">x 1</span>
-                            <span></span>
-                            <span>[ {{modifier.name}} ]</span>
-                            <span class="rk-row__sum"><template v-if="modifier.price>0">{{money(modifier.price*line.qty)}}</template></span>
-                            <span class="rk-sub__dot"></span>
-                        </p>
                         <p v-if="line.discount&&!line.deleted" class="rk-sub" :class="rowClass(line)" data-testid="line-discount">
                             <span class="rk-sub__arrow">▼</span>
                             <span></span>
@@ -263,7 +313,7 @@ onBeforeUnmount(()=>{
                     </li>
                 </ul>
             </div>
-            <div v-if="order.discount||order.markup" class="rc-receipt__sums">
+            <div v-if="order.discount||order.markup||order.taxAmount" class="rc-receipt__sums">
                 <p class="rk-sub">
                     <span></span>
                     <span></span>
@@ -283,6 +333,13 @@ onBeforeUnmount(()=>{
                     <span></span>
                     <span>Наценка, {{order.markup.name}}</span>
                     <span class="rk-row__sum">+{{money(order.markupAmount)}}</span>
+                    <span></span>
+                </p>
+                <p v-if="order.taxAmount" class="rk-sub">
+                    <span></span>
+                    <span></span>
+                    <span>Налог</span>
+                    <span class="rk-row__sum">{{money(order.taxAmount)}}</span>
                     <span></span>
                 </p>
             </div>
@@ -324,8 +381,7 @@ onBeforeUnmount(()=>{
         <div class="rk-foot">
             <button type="button" class="rk-key rk-key--func rk-key--tiny col-start-1 row-start-1" :aria-pressed="!hidden" @click="hidden=!hidden">Невидимые элементы</button>
             <button type="button" class="rk-key rk-key--grey col-start-2 row-start-1" @click="scroll(-1)">PgUp</button>
-            <button type="button" class="rk-key rk-key--big rk-foot__big col-start-3" :disabled="payMode" @click="emit('menu')">Меню</button>
-            <button type="button" class="rk-key rk-key--big rk-foot__big col-start-4" :class="modifierMode?'rk-key--frame':''" :disabled="payMode||(!canModifiers&&!modifierMode)" @click="emit('modifiers')">Модификаторы</button>
+            <button type="button" class="rk-key rk-key--big rk-foot__big col-start-3 col-span-2" :disabled="payMode" @click="emit('menu')">Меню</button>
             <button type="button" class="rk-key rk-key--grey col-start-1 row-start-2" @click="scroll(1)">PgDn</button>
         </div>
     </section>

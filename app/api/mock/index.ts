@@ -1,9 +1,10 @@
-import type {Api,LineModifierInput,AddLineInput,StockDocInput,ProductInput,DeliveryUpdate,OrderUpdate,CategoryInput,DishInput,ModifierGroupInput,TableInput,DiscountInput,DeleteReasonInput,PayTypeInput,DeliveryZoneInput} from '~/types/api'
+import type {Api,LineModifierInput,AddLineInput,StockDocInput,ProductInput,DeliveryUpdate,OrderUpdate,CategoryInput,DishInput,ModifierGroupInput,TableInput,DiscountInput,DeleteReasonInput,PayTypeInput,DeliveryZoneInput,PrinterInput,TaxInput} from '~/types/api'
 import {ApiError} from '~/types/api'
-import type {Order,OrderLine,KitchenTicket,Dish,Category,LineModifier,Right,Shift,ShiftReport,Expense,PayTypeTotal,WaiterTotal,DeletionRecord,PeriodQuery,DishTotal,HourTotal,CategoryTotal,DayTotal,Employee,Payment,Product,Supplier,Recipe,StockDoc,StockDocLine,StockBalance,MovementLine,LowStockItem,RecipeItem,DeliveryStatus,DeliveryStep,DeliveryPayKind,DeliveryType,Delivery,Customer,CashShift,OrderDocument,OrderDocumentKind,ShiftReportKind,CustomerAddress,AppliedDiscount,AppliedMarkup,DiscountKind,Hall,Table,Modifier,ModifierGroup,DeleteReason,PayType,Discount,Markup,DeliveryZone,RoleRef,Role,StaffMember,StopItem,RefKind,KitchenState} from '~/types'
+import {canAssignRole,canEditMember} from '~/utils/roles'
+import type {Order,OrderLine,KitchenTicket,Dish,Category,LineModifier,Right,Shift,ShiftReport,Expense,PayTypeTotal,WaiterTotal,DeletionRecord,PeriodQuery,DishTotal,HourTotal,CategoryTotal,DayTotal,Employee,Payment,Product,Supplier,Recipe,StockDoc,StockDocLine,StockBalance,MovementLine,LowStockItem,RecipeItem,DeliveryStatus,DeliveryStep,DeliveryPayKind,DeliveryType,Delivery,Customer,CashShift,OrderDocument,OrderDocumentKind,ShiftReportKind,CustomerAddress,AppliedDiscount,AppliedMarkup,DiscountKind,Hall,Table,Printer,PrintResult,Tax,Dining,OrderRefund,RefundLine,Modifier,ModifierGroup,DeleteReason,PayType,Discount,Markup,DeliveryZone,RoleRef,Role,StaffMember,StopItem,RefKind,KitchenState} from '~/types'
 import {notify} from '../sync'
 import {delay,copy} from './utils'
-import {employees,halls,deleteReasons,payTypes,modifierGroups,dishModifierGroups,discounts,expenseCategories,markups,cashStation,weightDishIds,roles,kitchenStations,coldCategoryNames,allRightsList} from './seed'
+import {employees,halls,deleteReasons,payTypes,modifierGroups,dishModifierGroups,discounts,expenseCategories,markups,cashStation,weightDishIds,roles,kitchenStations,coldCategoryNames,allRightsList,printers,taxes} from './seed'
 import type {MockEmployee} from './seed'
 import {warehouses,deliveryZones,deliveryCancelReasons,seedSuppliers,seedProducts,seedStartStock,supplierOfCategory,seedRecipes} from './stock'
 import menu from './menu.json'
@@ -47,6 +48,7 @@ type DeliveryRecord={id:number,number:number,type:DeliveryType,orderId:number,cu
 type CustomerRecord={id:number,name:string,phone:string,address:string,addresses:CustomerAddress[]}
 
 const storageKey='rc-mock-db'
+const weightVariantIds=[37,75]
 const categories=menu.categories as Category[]
 const dishes:Dish[]=(menu.dishes as unknown as Omit<Dish,'modifierGroupIds'>[]).map(item=>{
     let groupIds=dishModifierGroups[item.id]
@@ -55,6 +57,51 @@ const dishes:Dish[]=(menu.dishes as unknown as Omit<Dish,'modifierGroupIds'>[]).
     }
     return {...item,modifierGroupIds:groupIds.slice(),byWeight:weightDishIds.includes(item.id)}
 })
+applySizeVariants(dishes)
+
+function applySizeVariants(list:Dish[]){
+    const pattern=/^(.*?)\s+(\d+(?:[.,]\d+)?\s*(?:л|мл))$/
+    const groups:Record<string,Dish[]>={}
+    for(const dish of list){
+        const match=pattern.exec(dish.name)
+        if(match){
+            const key=dish.categoryId+'|'+match[1]
+            if(!groups[key]){
+                groups[key]=[]
+            }
+            groups[key]!.push(dish)
+        }
+    }
+    for(const key of Object.keys(groups)){
+        const group=groups[key]!
+        if(group.length<2){
+            continue
+        }
+        group.sort((a,b)=>a.price-b.price)
+        const base=group[0]!
+        const match=pattern.exec(base.name)
+        if(!match){
+            continue
+        }
+        base.variants=group.map((dish,index)=>{
+            const found=pattern.exec(dish.name)
+            let size=dish.name
+            if(found){
+                size=found[2]!
+            }
+            return {id:index+1,name:size,price:dish.price}
+        })
+        base.name=match[1]!
+        for(const dish of group.slice(1)){
+            list.splice(list.indexOf(dish),1)
+        }
+    }
+    for(const dish of list){
+        if(weightVariantIds.includes(dish.id)&&!(dish.variants&&dish.variants.length)){
+            dish.variants=[{id:1,name:'0.5 кг',price:dish.price},{id:2,name:'1 кг',price:Math.round(dish.price*1.9)}]
+        }
+    }
+}
 
 function stationOfDish(dish:{station:string,categoryId:number}){
     if(dish.station==='bar'){
@@ -98,14 +145,16 @@ type Refs={
     payTypes:PayType[],
     discounts:Discount[],
     markups:Markup[],
-    deliveryZones:DeliveryZone[]
+    deliveryZones:DeliveryZone[],
+    printers:Printer[],
+    taxes:Tax[]
 }
 
 const refsKey='rc-mock-refs'
 let refsVersion=''
 
 function currentRefs():Refs{
-    return {employees,roles,halls,categories,dishes,modifierGroups,deleteReasons,payTypes,discounts,markups,deliveryZones}
+    return {employees,roles,halls,categories,dishes,modifierGroups,deleteReasons,payTypes,discounts,markups,deliveryZones,printers,taxes}
 }
 
 const pristine:Refs=copy(currentRefs())
@@ -121,12 +170,54 @@ function applyRefs(source:Refs){
     replaceList(halls,data.halls)
     replaceList(categories,data.categories)
     replaceList(dishes,data.dishes)
+    applySizeVariants(dishes)
+    for(const dish of dishes){
+        dish.modifierGroupIds=[]
+    }
     replaceList(modifierGroups,data.modifierGroups)
     replaceList(deleteReasons,data.deleteReasons)
     replaceList(payTypes,data.payTypes)
     replaceList(discounts,data.discounts)
     replaceList(markups,data.markups)
     replaceList(deliveryZones,data.deliveryZones)
+    if(data.printers){
+        replaceList(printers,data.printers)
+    }
+    if(data.taxes){
+        replaceList(taxes,data.taxes)
+    }
+    for(const dish of dishes){
+        const base=pristine.dishes.find(item=>item.id===dish.id)
+        if(base&&base.image&&!dish.image&&base.name.split(' ')[0]===dish.name.split(' ')[0]){
+            dish.image=base.image
+        }
+    }
+    const hookahs=pristine.categories.find(item=>item.name==='Кальяны')
+    if(hookahs&&!categories.some(item=>item.name==='Кальяны')){
+        const category=copy(hookahs)
+        category.id=nextIdOf(categories)
+        category.order=categories.length+1
+        categories.push(category)
+        for(const base of pristine.dishes.filter(item=>item.categoryId===hookahs.id)){
+            const dish=copy(base)
+            dish.id=nextIdOf(dishes)
+            dish.categoryId=category.id
+            dishes.push(dish)
+        }
+    }
+    const ownerRole=pristine.roles.find(item=>item.id==='owner')
+    if(ownerRole&&!roles.some(item=>item.id==='owner')){
+        roles.unshift(copy(ownerRole))
+    }
+    const owner=pristine.employees.find(item=>item.role==='owner')
+    if(owner&&!employees.some(item=>item.role==='owner')){
+        const added=copy(owner)
+        added.id=nextIdOf(employees)
+        if(employees.some(item=>item.pin===added.pin)){
+            added.pin=''
+        }
+        employees.push(added)
+    }
 }
 
 function syncRefs(){
@@ -247,6 +338,28 @@ function checkPin(pin:unknown,selfId:number){
         throw new ApiError(409,'Такой PIN уже занят')
     }
     return pin
+}
+
+function actorRole():Role{
+    const found=employees.find(item=>item.id===currentUserId())
+    if(found){
+        return found.role
+    }
+    return 'waiter'
+}
+
+function checkAssign(role:Role){
+    if(!canAssignRole(actorRole(),role)){
+        throw new ApiError(403,'Назначить роль «'+roleTitle(role)+'» может только тот, кто выше по должности')
+    }
+}
+
+function roleTitle(role:Role){
+    const found=roles.find(item=>item.id===role)
+    if(found){
+        return found.name
+    }
+    return role
 }
 
 function checkRole(role:unknown){
@@ -423,7 +536,50 @@ function buildDish(data:Partial<DishInput>,base:Dish|null):Dish{
     if(data.active!==undefined){
         dish.active=!!data.active
     }
+    if(data.variants!==undefined){
+        const list=[]
+        let next=1
+        for(const item of data.variants){
+            if(item.id&&item.id>=next){
+                next=item.id+1
+            }
+        }
+        for(const item of data.variants){
+            const name=requireText(item.name,'Нужно название варианта')
+            const price=requireNumber(item.price,0,'Цена варианта от 0')
+            let id=item.id
+            if(!id){
+                id=next
+                next++
+            }
+            list.push({id,name,price})
+        }
+        dish.variants=list
+    }
     return dish
+}
+
+function buildTax(data:Partial<TaxInput>,base:Tax|null):Tax{
+    let item:Tax={id:nextIdOf(taxes),name:'',rate:0,included:false,active:true}
+    if(base){
+        item={...base}
+    }
+    if(data.name!==undefined||!base){
+        item.name=requireText(data.name,'Нужно название')
+    }
+    if(data.rate!==undefined||!base){
+        item.rate=requireNumber(data.rate,0,'Ставка от 0')
+        if(item.rate>100){
+            throw new ApiError(400,'Ставка не больше 100')
+        }
+    }
+    if(data.included!==undefined){
+        item.included=!!data.included
+    }
+    if(data.active!==undefined){
+        item.active=!!data.active
+    }
+    return item
 }
 
 function buildGroup(data:Partial<ModifierGroupInput>,base:ModifierGroup|null):ModifierGroup{
@@ -573,6 +729,45 @@ function buildZone(data:Partial<DeliveryZoneInput>,base:DeliveryZone|null):Deliv
     return item
 }
 
+function buildPrinter(data:Partial<PrinterInput>,base:Printer|null):Printer{
+    let item:Printer={id:nextIdOf(printers),name:'',address:'',kind:'receipt',main:false,active:true}
+    if(base){
+        item={...base}
+    }
+    if(data.name!==undefined||!base){
+        item.name=requireText(data.name,'Нужно название')
+    }
+    if(data.address!==undefined||!base){
+        item.address=requireText(data.address,'Нужен ID принтера')
+    }
+    if(data.kind!==undefined){
+        if(data.kind!=='receipt'&&data.kind!=='kitchen'){
+            throw new ApiError(400,'Неверный вид принтера')
+        }
+        item.kind=data.kind
+    }
+    if(data.main!==undefined){
+        item.main=!!data.main
+    }
+    if(data.active!==undefined){
+        item.active=!!data.active
+    }
+    if(item.main&&item.kind!=='receipt'){
+        throw new ApiError(400,'Главным может быть только принтер чеков')
+    }
+    if(printers.some(other=>other.address===item.address&&other.id!==item.id)){
+        throw new ApiError(409,'Принтер с таким ID уже есть')
+    }
+    if(item.main){
+        for(const other of printers){
+            if(other.id!==item.id){
+                other.main=false
+            }
+        }
+    }
+    return item
+}
+
 function putItem<T extends {id:number}>(list:T[],item:T){
     const index=list.findIndex(entry=>entry.id===item.id)
     if(index===-1){
@@ -671,6 +866,20 @@ function saveRef(kind:RefKind,id:number|null,data:any):unknown{
         }
         return putItem(deliveryZones,buildZone(data,base))
     }
+    if(kind==='taxes'){
+        let base:Tax|null=null
+        if(id!==null){
+            base=findIn(taxes,id,'Налог не найден')
+        }
+        return putItem(taxes,buildTax(data,base))
+    }
+    if(kind==='printers'){
+        let base:Printer|null=null
+        if(id!==null){
+            base=findIn(printers,id,'Принтер не найден')
+        }
+        return putItem(printers,buildPrinter(data,base))
+    }
     throw new ApiError(400,'Неизвестный справочник')
 }
 
@@ -747,6 +956,14 @@ function deleteRefItem(kind:RefKind,id:number){
             throw new ApiError(409,'В зоне есть активные доставки')
         }
         removeFrom(deliveryZones,id,'Зона не найдена')
+        return
+    }
+    if(kind==='printers'){
+        removeFrom(printers,id,'Принтер не найден')
+        return
+    }
+    if(kind==='taxes'){
+        removeFrom(taxes,id,'Налог не найден')
         return
     }
     throw new ApiError(400,'Неизвестный справочник')
@@ -1080,7 +1297,21 @@ function recount(order:Order,guard=true){
     order.subtotal=subtotal
     order.discountAmount=round(discountAmount+lineDiscounts)
     order.markupAmount=round(markupAmount+lineMarkups)
-    order.total=round(subtotal-order.discountAmount+order.markupAmount+order.deliveryFee)
+    const taxBase=round(subtotal-order.discountAmount+order.markupAmount)
+    let added=0
+    let included=0
+    for(const tax of taxes){
+        if(!tax.active){
+            continue
+        }
+        if(tax.included){
+            included+=taxBase-taxBase/(1+tax.rate/100)
+        }else{
+            added+=taxBase*tax.rate/100
+        }
+    }
+    order.taxAmount=round(added+included)
+    order.total=round(taxBase+added+order.deliveryFee)
     if(guard&&order.status!=='closed'&&order.prepaid&&order.prepaid.length){
         let prepaid=0
         for(const payment of order.prepaid){
@@ -1088,20 +1319,6 @@ function recount(order:Order,guard=true){
         }
         if(round(prepaid)>order.total){
             throw new ApiError(409,'Сумма заказа станет меньше предоплаты '+round(prepaid))
-        }
-    }
-}
-
-function checkRequiredModifiers(dishId:number,input:LineModifierInput[]|undefined){
-    const dish=dishes.find(item=>item.id===dishId)
-    if(!dish){
-        return
-    }
-    for(const group of modifierGroups){
-        if(dish.modifierGroupIds.includes(group.id)&&group.min>=1){
-            if(!input||!input.length){
-                throw new ApiError(400,'Выберите: '+group.name)
-            }
         }
     }
 }
@@ -1140,6 +1357,13 @@ function tableName(tableId:number|null){
         return table.name
     }
     return String(tableId)
+}
+
+function ticketPlace(order:Order){
+    if(order.tableId===null&&order.type!=='delivery'){
+        return 'С собой'
+    }
+    return tableName(order.tableId)
 }
 
 function packageKey(orderId:number,packageNo:number){
@@ -1254,7 +1478,7 @@ function checkSeat(seat:number){
     }
 }
 
-const documentTitles:Record<OrderDocumentKind,string>={precheck:'Пречек',precheckCancel:'Отмена пречека',service:'Сервис-печать',receipt:'Чек',void:'Аннулирование чека',prepay:'Предоплата'}
+const documentTitles:Record<OrderDocumentKind,string>={precheck:'Пречек',precheckCancel:'Отмена пречека',service:'Сервис-печать',receipt:'Чек',void:'Аннулирование чека',prepay:'Предоплата',refund:'Возврат'}
 
 function linesAmount(lines:OrderLine[]){
     let sum=0
@@ -1275,7 +1499,17 @@ function addDocument(db:Db,order:Order,kind:OrderDocumentKind,lines:OrderLine[],
         title+=', место '+seat
     }
     const by=currentUserId()
-    db.documents.push({id:db.nextDocumentId,orderId:order.id,orderNumber:order.number,kind,title,at:new Date().toISOString(),by,byName:employeeName(by),amount,packageNo,seat,lines:copy(lines)})
+    const document:OrderDocument={id:db.nextDocumentId,orderId:order.id,orderNumber:order.number,kind,title,at:new Date().toISOString(),by,byName:employeeName(by),amount,packageNo,seat,lines:copy(lines)}
+    if(kind==='receipt'||kind==='prepay'||kind==='void'){
+        document.payments=copy(order.payments)
+    }
+    if(order.taxAmount&&kind!=='refund'&&kind!=='service'){
+        document.tax=order.taxAmount
+    }
+    if(order.dining){
+        document.dining=order.dining
+    }
+    db.documents.push(document)
     db.nextDocumentId++
 }
 
@@ -1358,7 +1592,7 @@ function buildTicket(db:Db,order:Order,packageNo:number,lines:OrderLine[],statio
         orderId:order.id,
         orderNumber:order.number,
         orderType:order.type,
-        tableName:tableName(order.tableId),
+        tableName:ticketPlace(order),
         packageNo,
         sentAt,
         lines:copy(lines),
@@ -1462,7 +1696,7 @@ function buildShiftReport(db:Db,shift:Shift,kind:ShiftReportKind,cash?:CashShift
         startCash=0
         station=cashShift.station
     }
-    const closed=orders.filter(item=>item.status==='closed'&&!item.voided)
+    const closed=orders.filter(item=>item.status==='closed'&&!item.voided&&!item.cancelled)
     const voided=orders.filter(item=>item.status==='closed'&&item.voided)
     let voidAmount=0
     for(const order of voided){
@@ -1476,8 +1710,20 @@ function buildShiftReport(db:Db,shift:Shift,kind:ShiftReportKind,cash?:CashShift
     let discountAmount=0
     let markupCount=0
     let markupAmount=0
+    let refundCount=0
+    let refundAmount=0
     for(const order of closed){
-        revenue+=order.total
+        const back=refundOf(order)
+        if(back>0&&order.refunds){
+            refundCount+=order.refunds.length
+            refundAmount+=back
+            for(const item of order.refunds){
+                for(const pay of item.payments){
+                    addTotal(byPayType,pay.payTypeId,-pay.amount)
+                }
+            }
+        }
+        revenue+=order.total-back
         subtotal+=order.subtotal
         if(order.discount){
             discountCount++
@@ -1496,7 +1742,7 @@ function buildShiftReport(db:Db,shift:Shift,kind:ShiftReportKind,cash?:CashShift
             byWaiter.push(waiter)
         }
         waiter.orders++
-        waiter.amount=round(waiter.amount+order.total)
+        waiter.amount=round(waiter.amount+order.total-refundOf(order))
     }
     const lines:DeletionRecord[]=[]
     let deletedAmount=0
@@ -1567,6 +1813,7 @@ function buildShiftReport(db:Db,shift:Shift,kind:ShiftReportKind,cash?:CashShift
         movedOrders:0,
         deletions:{count:lines.length,amount:round(deletedAmount),lines},
         voids:{count:voided.length,amount:round(voidAmount)},
+        refunds:{count:refundCount,amount:round(refundAmount)},
         cashIn:round(cashIn),
         cashOut:round(cashOut),
         prepaid:{count:prepaidCount,amount:round(prepaidAmount)},
@@ -1642,7 +1889,7 @@ function findDoc(db:Db,id:number){
 function docEffects(doc:StockDoc):Effect[]{
     const result:Effect[]=[]
     for(const line of doc.lines){
-        if(doc.kind==='receipt'){
+        if(doc.kind==='receipt'||doc.kind==='refund'){
             result.push({productId:line.productId,warehouseId:doc.warehouseId,qty:line.qty})
         }
         if(doc.kind==='writeoff'||doc.kind==='sale'||doc.kind==='expense_invoice'||doc.kind==='supplier_return'||doc.kind==='processing'){
@@ -1899,6 +2146,61 @@ function postDoc(db:Db,doc:StockDoc){
     }
 }
 
+function refundOf(order:Order){
+    let sum=0
+    if(order.refunds){
+        for(const item of order.refunds){
+            sum+=item.amount
+        }
+    }
+    return round(sum)
+}
+
+function refundedQty(order:Order,lineId:number){
+    let qty=0
+    if(order.refunds){
+        for(const item of order.refunds){
+            for(const line of item.lines){
+                if(line.lineId===lineId){
+                    qty+=line.qty
+                }
+            }
+        }
+    }
+    return round3(qty)
+}
+
+function writeRefundStock(db:Db,order:Order,lines:OrderLine[]){
+    const totals:Record<number,number>={}
+    for(const line of lines){
+        const recipe=db.recipes.find(item=>item.dishId===line.dishId)
+        if(recipe){
+            for(const item of recipe.items){
+                let current=totals[item.productId]
+                if(current===undefined){
+                    current=0
+                }
+                totals[item.productId]=current+item.qty*line.qty
+            }
+        }
+    }
+    const docLines:StockDocLine[]=[]
+    for(const key of Object.keys(totals)){
+        const product=db.products.find(item=>item.id===Number(key))
+        if(product){
+            docLines.push({productId:product.id,qty:round3(totals[product.id]!),price:product.cost,expected:null})
+        }
+    }
+    if(!docLines.length){
+        return false
+    }
+    const now=new Date().toISOString()
+    db.stockDocs.push({id:db.nextDocId,number:db.nextDocNumber,kind:'refund',status:'posted',date:now,warehouseId:1,toWarehouseId:null,supplierId:null,reason:'Возврат',comment:'Заказ №'+order.number,orderId:order.id,lines:docLines,amount:docAmount(docLines),createdBy:currentUserId(),createdAt:now,postedAt:now})
+    db.nextDocId++
+    db.nextDocNumber++
+    return true
+}
+
 function writeSale(db:Db,order:Order){
     const totals:Record<number,number>={}
     for(const line of order.lines){
@@ -2020,6 +2322,18 @@ function makeLine(db:Db,data:AddLineInput):OrderLine{
     if(data.modifiers){
         modifiers=buildModifiers(dish,data.modifiers)
     }
+    let name=dish.name
+    let price=dish.price
+    let variantId:number|null=null
+    if(dish.variants&&dish.variants.length){
+        const variant=dish.variants.find(item=>item.id===data.variantId)
+        if(!variant){
+            throw new ApiError(400,'Выберите вариант: '+dish.name)
+        }
+        name=dish.name+' '+variant.name
+        price=variant.price
+        variantId=variant.id
+    }
     let course=1
     if(data.course!==undefined){
         checkCourse(data.course)
@@ -2030,7 +2344,7 @@ function makeLine(db:Db,data:AddLineInput):OrderLine{
         checkSeat(data.seat)
         seat=data.seat
     }
-    const line:OrderLine={id:db.nextLineId,dishId:dish.id,name:dish.name,price:dish.price,qty:data.qty,packageNo:null,kitchenState:'new',deleted:false,deleteReasonId:null,createdBy:currentUserId(),modifiers,course,seat,discount:null,discountAmount:0,markup:null,markupAmount:0}
+    const line:OrderLine={id:db.nextLineId,dishId:dish.id,name,price,variantId,qty:data.qty,packageNo:null,kitchenState:'new',deleted:false,deleteReasonId:null,createdBy:currentUserId(),modifiers,course,seat,discount:null,discountAmount:0,markup:null,markupAmount:0}
     db.nextLineId++
     return line
 }
@@ -2471,12 +2785,21 @@ export function createMockApi():Api{
         async createOrder(data){
             await wait()
             const db=load()
-            if(!findTable(data.tableId)){
+            let dining:Dining='inside'
+            if(data.dining==='takeaway'){
+                dining='takeaway'
+            }
+            if(data.tableId===null){
+                if(dining!=='takeaway'){
+                    throw new ApiError(400,'Без стола можно только «С собой»')
+                }
+            }else if(!findTable(data.tableId)){
                 throw new ApiError(404,'Стол не найден')
             }
             const opened=!openShiftOf(db)
             const shift=ensureShift(db)
             const order=newOrder(db,data.tableId,data.guests,currentUserId(),shift.id)
+            order.dining=dining
             commit(db,order,false)
             if(opened){
                 notify({type:'shift'})
@@ -2488,7 +2811,6 @@ export function createMockApi():Api{
             const db=load()
             const order=findOrder(db,orderId)
             assertEditable(order)
-            checkRequiredModifiers(data.dishId,data.modifiers)
             const line=makeLine(db,data)
             const stopped=reservePortions([line])
             order.lines.push(line)
@@ -2695,7 +3017,25 @@ export function createMockApi():Api{
                     throw new ApiError(404,'Стол не найден')
                 }
                 order.tableId=data.tableId
+                if(order.dining==='takeaway'){
+                    order.dining='inside'
+                }
                 kitchen=true
+            }
+            if(data.dining!==undefined){
+                if(!['inside','takeaway','delivery'].includes(data.dining)){
+                    throw new ApiError(400,'Неверный способ обслуживания')
+                }
+                if(order.type==='delivery'&&data.dining!=='delivery'){
+                    throw new ApiError(409,'У доставки способ обслуживания не меняется')
+                }
+                if(data.dining==='takeaway'&&order.tableId!==null){
+                    throw new ApiError(409,'Заказ за столом не может быть с собой')
+                }
+                if(data.dining==='inside'&&order.tableId===null){
+                    throw new ApiError(409,'Для «В зале» выберите стол')
+                }
+                order.dining=data.dining
             }
             if(data.guests!==undefined){
                 if(!Number.isInteger(data.guests)||data.guests<1){
@@ -2937,6 +3277,158 @@ export function createMockApi():Api{
             notify({type:'shift'})
             return copy(order)
         },
+        async getPrinters(){
+            await wait()
+            return copy(printers)
+        },
+        async printDocument(printerId,document){
+            await wait()
+            const printer=printers.find(item=>item.id===printerId)
+            if(!printer){
+                throw new ApiError(404,'Принтер не найден')
+            }
+            if(!printer.active){
+                throw new ApiError(503,'Принтер «'+printer.name+'» не отвечает')
+            }
+            if(!document||!document.title){
+                throw new ApiError(400,'Нечего печатать')
+            }
+            const result:PrintResult={printerId:printer.id,printerName:printer.name}
+            return result
+        },
+        async getTaxes(){
+            await wait()
+            return copy(taxes)
+        },
+        async refundOrder(orderId,items,reasonId,managerPin){
+            await wait()
+            const db=load()
+            const order=findOrder(db,orderId)
+            if(order.status!=='closed'){
+                throw new ApiError(409,'Чек ещё не оплачен')
+            }
+            if(order.voided){
+                throw new ApiError(409,'Чек аннулирован')
+            }
+            const reason=deleteReasons.find(item=>item.id===reasonId)
+            if(!reason){
+                throw new ApiError(400,'Нужна причина возврата')
+            }
+            let by=currentUserId()
+            if(!hasRight('order.void')){
+                const manager=employees.find(item=>item.pin===managerPin)
+                if(!manager||!manager.rights.includes('order.void')){
+                    throw new ApiError(403,'Нужно подтверждение менеджера')
+                }
+                by=manager.id
+            }
+            if(!items||!items.length){
+                throw new ApiError(400,'Выберите блюда для возврата')
+            }
+            const goods=round(order.total-order.deliveryFee)
+            let factor=1
+            if(order.subtotal>0){
+                factor=goods/order.subtotal
+            }
+            const lines:RefundLine[]=[]
+            const back:OrderLine[]=[]
+            let amount=0
+            for(const item of items){
+                const line=order.lines.find(entry=>entry.id===item.lineId&&!entry.deleted)
+                if(!line){
+                    throw new ApiError(404,'Строка не найдена')
+                }
+                const left=round3(line.qty-refundedQty(order,line.id))
+                if(!(item.qty>0)||item.qty>left){
+                    throw new ApiError(400,'Можно вернуть не больше '+left+': '+line.name)
+                }
+                const sum=round(lineAmount(line)/line.qty*item.qty*factor)
+                amount+=sum
+                lines.push({lineId:line.id,name:line.name,qty:item.qty,amount:sum})
+                const copyLine={...line,qty:item.qty}
+                back.push(copyLine)
+                returnPortions(copyLine)
+            }
+            amount=round(amount)
+            const left=round(order.total-refundOf(order))
+            if(amount>left){
+                amount=left
+            }
+            let cashType=payTypes.find(item=>item.kind==='cash')
+            if(!cashType){
+                cashType=payTypes[0]
+            }
+            const payments:Payment[]=[]
+            if(cashType){
+                payments.push({payTypeId:cashType.id,amount})
+            }
+            let list:OrderRefund[]=[]
+            if(order.refunds){
+                list=order.refunds
+            }
+            const refund:OrderRefund={id:list.length+1,at:new Date().toISOString(),by,byName:employeeName(by),reasonId:reason.id,reason:reason.name,lines,amount,payments}
+            order.refunds=list.concat([refund])
+            const stock=writeRefundStock(db,order,back)
+            const docLines=back.map(item=>({...item}))
+            addDocument(db,order,'refund',docLines,-amount,null,null)
+            const last=db.documents[db.documents.length-1]
+            if(last){
+                last.payments=copy(payments)
+            }
+            commit(db,order,false)
+            commitStop()
+            notify({type:'shift'})
+            if(stock){
+                notifyStock()
+            }
+            return copy(order)
+        },
+        async cancelOrder(orderId,reasonId){
+            await wait()
+            const db=load()
+            const order=findOrder(db,orderId)
+            if(order.status==='closed'){
+                throw new ApiError(409,'Заказ уже закрыт')
+            }
+            if(order.type==='delivery'){
+                throw new ApiError(409,'Доставку отменяют в разделе «Доставка»')
+            }
+            if(order.status==='precheck'){
+                throw new ApiError(409,'Сначала отмените пречек')
+            }
+            if(order.prepaid&&order.prepaid.length){
+                throw new ApiError(409,'По заказу есть предоплата, его нужно оплатить')
+            }
+            const lines=order.lines.filter(item=>!item.deleted)
+            const printed=lines.some(item=>item.packageNo!==null)
+            if(lines.length){
+                const reason=deleteReasons.find(item=>item.id===reasonId)
+                if(!reason){
+                    throw new ApiError(400,'Нужна причина удаления')
+                }
+            }
+            let stopped=false
+            for(const line of lines){
+                line.deleted=true
+                line.deleteReasonId=reasonId
+                if(line.packageNo===null){
+                    if(returnPortions(line)){
+                        stopped=true
+                    }
+                }
+            }
+            recount(order,false)
+            order.payments=[]
+            order.status='closed'
+            order.cancelled=true
+            order.closedAt=new Date().toISOString()
+            commit(db,order,printed)
+            notify({type:'shift'})
+            if(stopped){
+                commitStop()
+            }
+            return copy(order)
+        },
         async getClosedOrders(){
             await wait()
             const db=load()
@@ -2944,7 +3436,7 @@ export function createMockApi():Api{
             if(!shift){
                 return []
             }
-            const list=db.orders.filter(item=>item.status==='closed'&&item.shiftId===shift.id)
+            const list=db.orders.filter(item=>item.status==='closed'&&!item.cancelled&&item.shiftId===shift.id)
             list.sort((a,b)=>String(b.closedAt).localeCompare(String(a.closedAt)))
             return copy(list)
         },
@@ -2957,6 +3449,9 @@ export function createMockApi():Api{
             }
             if(order.voided){
                 throw new ApiError(409,'Чек уже аннулирован')
+            }
+            if(order.refunds&&order.refunds.length){
+                throw new ApiError(409,'По чеку уже был возврат, оформите возврат остального')
             }
             const shift=db.shifts.find(item=>item.id===order.shiftId)
             if(!shift||shift.status!=='open'){
@@ -3204,7 +3699,7 @@ export function createMockApi():Api{
             checkPeriod(query)
             const db=load()
             const cancelledIds=db.deliveries.filter(item=>item.status==='cancelled').map(item=>item.orderId)
-            const closed=db.orders.filter(item=>item.status==='closed'&&!item.voided&&item.closedAt&&inPeriod(item.closedAt,query)&&!cancelledIds.includes(item.id))
+            const closed=db.orders.filter(item=>item.status==='closed'&&!item.voided&&!item.cancelled&&item.closedAt&&inPeriod(item.closedAt,query)&&!cancelledIds.includes(item.id))
             const voidedInPeriod=db.orders.filter(item=>item.status==='closed'&&item.voided&&inPeriod(item.voided.at,query))
             const dishTotals:DishTotal[]=[]
             const byHour:HourTotal[]=[]
@@ -3216,10 +3711,11 @@ export function createMockApi():Api{
             let revenue=0
             let discountSum=0
             for(const order of closed){
-                revenue+=order.total
+                const back=refundOf(order)
+                revenue+=order.total-back
                 const day=dayOf(byDay,String(order.closedAt))
                 day.orders++
-                day.revenue=round(day.revenue+order.total)
+                day.revenue=round(day.revenue+order.total-back)
                 discountSum+=order.discountAmount
                 const hour=byHour[new Date(String(order.closedAt)).getHours()]!
                 hour.orders++
@@ -3444,7 +3940,7 @@ export function createMockApi():Api{
             if(doc.status!=='posted'){
                 throw new ApiError(409,'Документ не проведён')
             }
-            if(doc.kind==='sale'){
+            if(doc.kind==='sale'||doc.kind==='refund'){
                 throw new ApiError(409,'Списание продажи создаётся оплатой заказа')
             }
             checkUnpost(db,doc)
@@ -3647,6 +4143,7 @@ export function createMockApi():Api{
             const stopped=reservePortions(lines)
             const order=newOrder(db,null,1,currentUserId(),shift.id)
             order.type='delivery'
+            order.dining='delivery'
             order.lines=lines
             order.deliveryFee=fee
             recount(order)
@@ -3838,6 +4335,7 @@ export function createMockApi():Api{
             const id=nextIdOf(employees)
             const name=requireText(data.name,'Нужно имя')
             const role=checkRole(data.role)
+            checkAssign(role)
             const pin=checkPin(data.pin,id)
             let active=true
             if(data.active!==undefined){
@@ -3852,11 +4350,19 @@ export function createMockApi():Api{
             await wait()
             requireRight('refs.edit')
             const item=findIn(employees,id,'Сотрудник не найден')
+            if(!canEditMember(actorRole(),currentUserId(),item)){
+                throw new ApiError(403,'Этого сотрудника может менять только тот, кто выше по должности')
+            }
             if(data.name!==undefined){
                 item.name=requireText(data.name,'Нужно имя')
             }
-            if(data.role!==undefined){
-                item.role=checkRole(data.role)
+            if(data.role!==undefined&&data.role!==item.role){
+                if(item.role==='owner'){
+                    throw new ApiError(409,'Владельца нельзя понизить')
+                }
+                const next=checkRole(data.role)
+                checkAssign(next)
+                item.role=next
                 item.rights=rightsOfRole(item.role)
             }
             if(data.pin!==undefined&&data.pin!==''){
@@ -3884,6 +4390,12 @@ export function createMockApi():Api{
             const role=roles.find(item=>item.id===id)
             if(!role){
                 throw new ApiError(404,'Роль не найдена')
+            }
+            if(id==='owner'){
+                throw new ApiError(409,'Права владельца не меняются')
+            }
+            if(!canAssignRole(actorRole(),id)){
+                throw new ApiError(403,'Права этой роли меняет только тот, кто выше по должности')
             }
             const list:Right[]=[]
             for(const right of rights){

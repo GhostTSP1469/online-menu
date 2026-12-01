@@ -94,7 +94,6 @@ function bump(){
                 <span class="kds-line__qty">{{line.qty}}</span>
                 <span class="flex-1 min-w-0">
                     <span class="block font-medium">{{line.name}}</span>
-                    <span v-for="modifier in line.modifiers" :key="modifier.modifierId" class="kds-line__mods">{{modifier.name}}</span>
                     <span v-if="line.course>1" class="kds-line__course">Подача {{line.course}}<template v-if="waiting(line)">, ждёт подачи</template></span>
                 </span>
                 <button type="button" class="kds-act" :class="'kds-act--'+line.kitchenState" :disabled="busy" @click="next(line)">{{stepName(line)}}</button>

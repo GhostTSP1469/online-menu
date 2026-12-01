@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type {Right,SplitItem} from '~/types'
+import type {Right,SplitItem,Dish} from '~/types'
 import {ApiError} from '~/types/api'
 
 definePageMeta({chrome:'own'})
@@ -14,7 +14,6 @@ const hall=useHallStore()
 const orderId=computed(()=>Number(route.params.id))
 const categoryId=ref<number|null>(null)
 const panel=ref<'menu'|'seat'|'course'>('menu')
-const input=ref('')
 const frameDishId=ref<number|null>(null)
 const splitMode=ref<'lines'|'seats'>('lines')
 const selectedLineId=ref<number|null>(null)
@@ -25,11 +24,7 @@ const managerOpen=ref(false)
 const sendFirstOpen=ref(false)
 const leaveOpen=ref(false)
 const managerRight=ref<Right>('line.delete')
-const mode=ref<'line'|'precheck'>('line')
-const modifierOpen=ref(false)
-const modifierDishId=ref<number|null>(null)
-const modifierLineId=ref<number|null>(null)
-const modifierInitial=ref<number[]>([])
+const mode=ref<'line'|'precheck'|'order'>('line')
 const discountOpen=ref(false)
 const pendingDiscountId=ref<number|null>(null)
 const markupOpen=ref(false)
@@ -41,6 +36,7 @@ const weightDishId=ref<number|null>(null)
 const docsOpen=ref(false)
 const precheckBySeat=ref(false)
 const splitOpen=ref(false)
+const boardOpen=ref(false)
 const moveOpen=ref(false)
 const busy=ref(false)
 const notice=ref('')
@@ -91,6 +87,9 @@ const place=computed(()=>{
         return 'Доставка'
     }
     const tableId=order.current.tableId
+    if(tableId===null){
+        return 'С собой'
+    }
     for(const item of hall.halls){
         const found=item.tables.find((table)=>table.id===tableId)
         if(found){
@@ -197,21 +196,15 @@ const qtyName=computed(()=>{
     }
     return 'следующее блюдо'
 })
-const canEditModifiers=computed(()=>{
-    if(!selectedLine.value||order.isLocked){
-        return false
-    }
-    return selectedLine.value.packageNo===null&&!selectedLine.value.deleted&&menu.hasModifiers(selectedLine.value.dishId)
-})
-const modifierSaveLabel=computed(()=>{
-    if(modifierLineId.value!==null){
-        return 'Сохранить'
-    }
-    return 'Добавить'
-})
 const reasons=computed(()=>{
     if(mode.value==='precheck'){
         return refs.reasonsFor('precheck')
+    }
+    if(mode.value==='order'){
+        if(order.current&&order.current.lines.some(line=>!line.deleted&&line.packageNo!==null)){
+            return refs.reasonsFor('printed')
+        }
+        return refs.reasonsFor('unprinted')
     }
     if(selectedLine.value&&selectedLine.value.packageNo!==null){
         return refs.reasonsFor('printed')
@@ -221,6 +214,9 @@ const reasons=computed(()=>{
 const reasonTitle=computed(()=>{
     if(mode.value==='precheck'){
         return 'Причина отмены пречека'
+    }
+    if(mode.value==='order'){
+        return 'Причина удаления заказа'
     }
     return 'Причина удаления'
 })
@@ -250,18 +246,16 @@ function takePreset(){
     return {qty}
 }
 
-function readInput(weight:boolean){
-    const text=input.value
-    input.value=''
-    if(!text){
-        return null
+const variantDish=ref<Dish|null>(null)
+
+async function chooseVariant(variantId:number){
+    const dish=variantDish.value
+    variantDish.value=null
+    if(!dish){
+        return
     }
-    const qty=Math.round(Number(text)*1000)/1000
-    if(!(qty>0)||(!weight&&!Number.isInteger(qty))){
-        error.value='Неверное количество: '+text
-        return 0
-    }
-    return qty
+    const options=takePreset()
+    await run(()=>order.add(dish.id,{...options,variantId}))
 }
 
 async function addDish(dishId:number){
@@ -272,88 +266,26 @@ async function addDish(dishId:number){
     notice.value=''
     frameDishId.value=dishId
     const dish=menu.dishById(dishId)
-    let weight=false
-    if(dish&&dish.byWeight){
-        weight=true
-    }
-    const typed=readInput(weight)
-    if(typed===0){
-        return
-    }
-    if(typed!==null){
-        presetQty.value=typed
-    }
     if(dish&&dish.byWeight&&presetQty.value===null){
         weightDishId.value=dishId
         qtyMode.value='weight'
         qtyOpen.value=true
         return
     }
-    if(menu.hasModifiers(dishId)){
-        modifierLineId.value=null
-        modifierInitial.value=[]
-        modifierDishId.value=dishId
-        modifierOpen.value=true
+    if(dish&&dish.variants&&dish.variants.length){
+        variantDish.value=dish
         return
     }
     const options=takePreset()
     await run(()=>order.add(dishId,options))
 }
 
-async function openQty(){
-    let weight=true
-    if(selectedLine.value){
-        const dish=menu.dishById(selectedLine.value.dishId)
-        weight=Boolean(dish&&dish.byWeight)
-    }
-    const typed=readInput(weight)
-    if(typed===0){
-        return
-    }
-    if(typed!==null){
-        if(selectedLine.value){
-            const lineId=selectedLine.value.id
-            await run(()=>order.setQty(lineId,typed))
-            return
-        }
-        presetQty.value=typed
-        return
-    }
+function openQty(){
     qtyMode.value='preset'
     if(selectedLine.value){
         qtyMode.value='line'
     }
     qtyOpen.value=true
-}
-
-async function dishByCode(){
-    if(!input.value){
-        panel.value='menu'
-        categoryId.value=null
-        return
-    }
-    const code=Number(input.value)
-    const dish=menu.dishById(code)
-    if(!dish||dish.active===false||dish.stop){
-        error.value='Нет блюда с кодом '+input.value
-        input.value=''
-        return
-    }
-    input.value=''
-    await addDish(dish.id)
-}
-
-async function onErase(wasEmpty:boolean){
-    if(!wasEmpty){
-        return
-    }
-    if(presetQty.value!==null){
-        presetQty.value=null
-        return
-    }
-    if(selectedLine.value){
-        startRemove()
-    }
 }
 
 function toggleSeats(){
@@ -376,54 +308,23 @@ async function addSeat(){
 }
 
 function openSplit(value:'lines'|'seats'){
+    if(value==='lines'){
+        boardOpen.value=true
+        return
+    }
     splitMode.value=value
     splitOpen.value=true
 }
 
 function toMenu(){
-    modifierOpen.value=false
     reasonOpen.value=false
     panel.value='menu'
     categoryId.value=null
 }
 
-function toggleModifiers(){
-    if(modifierOpen.value){
-        modifierOpen.value=false
-        return
-    }
-    editModifiers()
-}
-
 function hideAlert(){
     error.value=''
     notice.value=''
-}
-
-function editModifiers(){
-    if(!canEditModifiers.value||!selectedLine.value){
-        return
-    }
-    modifierLineId.value=selectedLine.value.id
-    modifierInitial.value=selectedLine.value.modifiers.map((modifier)=>modifier.modifierId)
-    modifierDishId.value=selectedLine.value.dishId
-    modifierOpen.value=true
-}
-
-async function addWithModifiers(ids:number[]){
-    modifierOpen.value=false
-    const lineId=modifierLineId.value
-    if(lineId!==null){
-        modifierLineId.value=null
-        await run(()=>order.setModifiers(lineId,ids))
-        return
-    }
-    const dishId=modifierDishId.value
-    if(dishId===null){
-        return
-    }
-    const options=takePreset()
-    await run(()=>order.add(dishId,{...options,modifiers:ids}))
 }
 
 async function serve(){
@@ -528,6 +429,21 @@ async function doSplit(items:SplitItem[]){
     busy.value=false
 }
 
+async function doSplitGroups(groups:SplitItem[][]){
+    busy.value=true
+    selectedLineId.value=null
+    await run(async()=>{
+        const numbers:number[]=[]
+        for(const items of groups){
+            const created=await order.split(items)
+            numbers.push(created.number)
+        }
+        boardOpen.value=false
+        notice.value='Созданы заказы № '+numbers.join(', ')
+    })
+    busy.value=false
+}
+
 async function doMove(tableId:number){
     busy.value=true
     moveOpen.value=false
@@ -628,6 +544,39 @@ function startRemove(){
     managerOpen.value=true
 }
 
+async function startCancelOrder(){
+    if(!order.current){
+        return
+    }
+    const lines=order.current.lines.filter(line=>!line.deleted)
+    if(lines.length===0){
+        await removeOrder(null)
+        return
+    }
+    mode.value='order'
+    let right:Right='line.delete'
+    if(lines.some(line=>line.packageNo!==null)){
+        right='line.deletePrinted'
+    }
+    if(auth.can(right)){
+        reasonOpen.value=true
+        return
+    }
+    managerRight.value=right
+    managerOpen.value=true
+}
+
+async function removeOrder(reasonId:number|null){
+    let done=false
+    await run(async()=>{
+        await order.cancel(reasonId)
+        done=true
+    })
+    if(done){
+        await navigateTo(leavePath())
+    }
+}
+
 function startCancelPrecheck(){
     mode.value='precheck'
     if(auth.can('precheck.cancel')){
@@ -667,6 +616,10 @@ async function onReason(reasonId:number){
     reasonOpen.value=false
     if(mode.value==='precheck'){
         await run(()=>order.cancelPrecheck(reasonId))
+        return
+    }
+    if(mode.value==='order'){
+        await removeOrder(reasonId)
         return
     }
     if(!selectedLine.value){
@@ -730,6 +683,18 @@ onMounted(async()=>{
     await run(async()=>{
         await Promise.all([menu.load(),refs.load(),order.open(orderId.value)])
     })
+    if(order.current&&order.current.status!=='closed'&&order.current.type!=='delivery'&&useThemeStore().name==='loyverse'){
+        await navigateTo('/sale?id='+order.current.id)
+        return
+    }
+    if(order.current&&order.current.status==='closed'){
+        if(auth.can('pay')||auth.can('order.void')){
+            await navigateTo('/checks')
+            return
+        }
+        await navigateTo('/hall')
+        return
+    }
     if(hall.halls.length===0){
         await hall.loadHalls().catch(()=>null)
     }
@@ -738,9 +703,8 @@ onMounted(async()=>{
 
 <template>
     <section v-if="order.current" class="rk-screen">
-        <OrderReceipt v-model="selectedLineId" :order="order.current" :locked="order.isLocked" :place="place" :waiter="waiter" :can-modifiers="canEditModifiers" :modifier-mode="modifierOpen" :paid="order.enteredSum" @menu="toMenu" @modifiers="toggleModifiers"/>
-        <ModifierDialog :open="modifierOpen" :dish-id="modifierDishId" :initial="modifierInitial" :save-label="modifierSaveLabel" :seat="seatLabel" @close="modifierOpen=false" @save="addWithModifiers"/>
-        <div v-if="!modifierOpen" class="relative min-h-0">
+        <OrderReceipt v-model="selectedLineId" :order="order.current" :locked="order.isLocked" :place="place" :waiter="waiter" :paid="order.enteredSum" @menu="toMenu"/>
+        <div class="relative min-h-0">
             <ReasonDialog :open="reasonOpen" :title="reasonTitle" :reasons="reasons" @close="reasonOpen=false" @choose="onReason"/>
             <template v-if="!reasonOpen">
                 <div v-if="panel==='seat'" class="rc-menu" role="group" aria-label="Места">
@@ -760,12 +724,14 @@ onMounted(async()=>{
             <p v-if="error" role="alert" class="rk-alert rk-alert--error absolute inset-x-0 bottom-0 z-10" @click="hideAlert">{{error}}</p>
             <p v-else-if="notice" role="status" class="rk-alert absolute inset-x-0 bottom-0 z-10" @click="hideAlert">{{notice}}</p>
         </div>
-        <OrderActions v-if="!modifierOpen" v-model:input="input" :can-send="order.unsentLines.length>0" :has-selection="selectedLine!==null" :locked="order.isLocked" :can-precheck="auth.can('precheck.print')&&order.current.lines.length>0" :can-pay="auth.can('pay')" :can-split="auth.can('order.split')" :can-move="auth.can('order.move')" :delivery="isDelivery" :many-seats="order.seats.length>1" :can-modifiers="canEditModifiers" :total="order.total" :seat="seatLabel" :waiter="waiter" :course="courseLabel" :place="place" :number="order.current.number" :preset="presetQty" :hint="hint" :qty-frame="presetQty!==null" @send="send" @qty="openQty" @dish="dishByCode" @seat="toggleSeats" @remove="startRemove" @precheck="startPrecheck(false)" @precheck-seats="startPrecheck(true)" @cancel-precheck="startCancelPrecheck" @pay="goPay" @prepay="goPrepay" @back="back" @discount="discountOpen=true" @markup="markupOpen=true" @modifiers="editModifiers" @documents="openDocuments" @courses="showCourses" @add-seat="addSeat" @move="moveOpen=true" @split="openSplit" @erase="onErase"/>
+        <OrderActions :can-send="order.unsentLines.length>0" :has-selection="selectedLine!==null" :locked="order.isLocked" :can-precheck="auth.can('precheck.print')&&order.current.lines.length>0" :can-pay="auth.can('pay')" :can-split="auth.can('order.split')" :can-move="auth.can('order.move')" :delivery="isDelivery" :many-seats="order.seats.length>1" :total="order.total" :prepaid="order.prepaidSum>0" :seat="seatLabel" :waiter="waiter" :course="courseLabel" :place="place" :number="order.current.number" :preset="presetQty" :hint="hint" :qty-frame="presetQty!==null" @send="send" @qty="openQty" @seat="toggleSeats" @remove="startRemove" @precheck="startPrecheck(false)" @precheck-seats="startPrecheck(true)" @cancel-precheck="startCancelPrecheck" @pay="goPay" @cancel-order="startCancelOrder" @prepay="goPrepay" @back="back" @discount="discountOpen=true" @markup="markupOpen=true" @documents="openDocuments" @courses="showCourses" @move="moveOpen=true" @split="openSplit"/>
         <QtyDialog :open="qtyOpen" :qty="qtyValue" :name="qtyName" :weight="qtyWeight" @close="qtyOpen=false" @save="saveQty"/>
         <ManagerDialog :open="managerOpen" :right="managerRight" @close="managerOpen=false" @approved="onApproved"/>
         <DiscountDialog :open="discountOpen" :applied="order.current.discount" :line="selectedLine" :busy="busy" @close="discountOpen=false" @choose="chooseDiscount" @remove="removeDiscount"/>
         <MarkupDialog :open="markupOpen" :applied="order.current.markup" :line="selectedLine" :busy="busy" @close="markupOpen=false" @choose="chooseMarkup" @remove="removeMarkup"/>
         <DocumentsDialog :open="docsOpen" :documents="order.documents" @close="docsOpen=false"/>
+        <VariantDialog :dish="variantDish" @close="variantDish=null" @choose="chooseVariant"/>
+        <SplitBoard :open="boardOpen" :lines="splitLines" :place="place" :busy="busy" @close="boardOpen=false" @save="doSplitGroups"/>
         <SplitDialog :open="splitOpen" :lines="splitLines" :seats="order.seats" :busy="busy" :initial-mode="splitMode" @close="splitOpen=false" @split="doSplit" @split-seats="doSplitSeats"/>
         <MoveDialog :open="moveOpen" :table-id="order.current.tableId" :guests="order.current.guests" :number="order.current.number" :busy="busy" @close="moveOpen=false" @move="doMove" @guests="doGuests"/>
         <BaseDialog :open="sendFirstOpen" title="Предупреждение" warning @close="sendFirstOpen=false">

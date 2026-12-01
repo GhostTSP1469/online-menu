@@ -52,7 +52,9 @@ export const refTitles:Record<RefKind|'employees'|'roles',string>={
     payTypes:'Типы оплат',
     discounts:'Скидки',
     markups:'Наценки',
-    deliveryZones:'Зоны доставки'
+    deliveryZones:'Зоны доставки',
+    printers:'Принтеры',
+    taxes:'Налоги'
 }
 
 export const useDirectoryStore=defineStore('directory',()=>{

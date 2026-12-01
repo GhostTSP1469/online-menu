@@ -1,10 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 
 const renderMode=readRenderMode()
-let fallback:string|null='/'
-if(renderMode==='ssr'){
-    fallback=null
-}
 
 function readRenderMode(){
     if(process.env.RC_RENDER==='ssr'){
@@ -18,7 +14,7 @@ export default defineNuxtConfig({
     ssr:renderMode==='ssr',
     devtools:{enabled:true},
     modules:['@pinia/nuxt','@vite-pwa/nuxt'],
-    css:['@fontsource-variable/onest/wght.css','~/assets/css/main.css','~/assets/css/rk-screens.css','~/assets/css/premium.css','~/assets/css/premium-screens.css'],
+    css:['@fontsource-variable/onest/wght.css','@fontsource-variable/roboto/wght.css','~/assets/css/main.css','~/assets/css/rk-screens.css','~/assets/css/premium.css','~/assets/css/premium-screens.css','~/assets/css/loyverse.css','~/assets/css/loyverse-screens.css'],
     vite:{plugins:[tailwindcss()]},
     runtimeConfig:{
         public:{
@@ -52,7 +48,13 @@ export default defineNuxtConfig({
                 {src:'/icon-512.png',sizes:'512x512',type:'image/png'}
             ]
         },
-        workbox:{navigateFallback:fallback},
+        workbox:{
+            navigateFallback:null,
+            runtimeCaching:[
+                {urlPattern:({request}:{request:Request})=>request.mode==='navigate',handler:'NetworkFirst',options:{cacheName:'rc-pages',networkTimeoutSeconds:3}},
+                {urlPattern:({url}:{url:URL})=>url.pathname.startsWith('/dishes/'),handler:'CacheFirst',options:{cacheName:'rc-dishes',expiration:{maxEntries:300}}}
+            ]
+        },
         devOptions:{enabled:false}
     }
 })

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type {RefKind,Role,Right,StaffMember,RoleRef,Table} from '~/types'
-import type {RefInputs,ModifierInput} from '~/types/api'
+import type {RefInputs} from '~/types/api'
 import {ApiError} from '~/types/api'
 import {rightNames,allRights} from '~/stores/directory'
+import {canAssignRole,canEditMember} from '~/utils/roles'
 
 type Section=RefKind|'employees'|'roles'
 type FieldType='text'|'number'|'bool'|'select'|'color'|'multi'
@@ -17,20 +18,22 @@ const menu=useMenuStore()
 const hall=useHallStore()
 const refStore=useRefStore()
 const delivery=useDeliveryStore()
+const print=usePrintStore()
 
 const sections:{key:Section,name:string}[]=[
     {key:'employees',name:'Сотрудники'},
     {key:'roles',name:'Роли и права'},
     {key:'categories',name:'Категории'},
     {key:'dishes',name:'Блюда'},
-    {key:'modifierGroups',name:'Схемы модификаторов'},
     {key:'halls',name:'Залы'},
     {key:'tables',name:'Столы'},
     {key:'deleteReasons',name:'Причины удаления'},
     {key:'payTypes',name:'Типы оплат'},
     {key:'discounts',name:'Скидки'},
     {key:'markups',name:'Наценки'},
-    {key:'deliveryZones',name:'Зоны доставки'}
+    {key:'deliveryZones',name:'Зоны доставки'},
+    {key:'printers',name:'Принтеры'},
+    {key:'taxes',name:'Налоги'}
 ]
 
 const section=ref<Section>('employees')
@@ -40,11 +43,29 @@ const notice=ref('')
 const open=ref(false)
 const editId=ref<number|null>(null)
 const draft=ref<Record<string,unknown>>({})
-const modifiers=ref<ModifierInput[]>([])
 const employee=ref({name:'',role:'waiter' as Role,pin:'',active:true,stationId:null as number|null})
 const editRole=ref<RoleRef|null>(null)
 const roleRights=ref<Right[]>([])
 const confirmDelete=ref(false)
+const variants=ref<{id?:number,name:string,price:number}[]>([])
+const myRole=computed<Role>(()=>{
+    if(auth.employee){
+        return auth.employee.role
+    }
+    return 'waiter'
+})
+const myId=computed(()=>{
+    if(auth.employee){
+        return auth.employee.id
+    }
+    return 0
+})
+const roleChoices=computed(()=>directory.roles.filter(item=>canAssignRole(myRole.value,item.id)||item.id===employee.value.role))
+const roleLocked=computed(()=>!canAssignRole(myRole.value,employee.value.role))
+
+function editable(member:StaffMember){
+    return canEditMember(myRole.value,myId.value,member)
+}
 
 function categoryOptions(){
     return menu.categories.map(item=>({value:item.id,label:item.name}))
@@ -56,10 +77,6 @@ function stationOptions(){
 
 function hallOptions(){
     return hall.halls.map(item=>({value:item.id,label:item.name}))
-}
-
-function groupOptions(){
-    return menu.modifierGroups.map(item=>({value:item.id,label:item.name}))
 }
 
 function parentOptions(){
@@ -74,7 +91,7 @@ function parentOptions(){
 
 const amountKinds=()=>[{value:'percent',label:'Процент'},{value:'fixed',label:'Сумма'}]
 
-const fields:Record<RefKind,Field[]>={
+const fields:Partial<Record<RefKind,Field[]>>={
     categories:[
         {key:'name',label:'Название',type:'text'},
         {key:'parentId',label:'Родитель',type:'select',options:parentOptions},
@@ -88,13 +105,7 @@ const fields:Record<RefKind,Field[]>={
         {key:'stationId',label:'Цех',type:'select',options:stationOptions},
         {key:'cookMinutes',label:'Готовка, мин',type:'number'},
         {key:'byWeight',label:'Весовое',type:'bool'},
-        {key:'active',label:'В продаже',type:'bool'},
-        {key:'modifierGroupIds',label:'Модификаторы',type:'multi',options:groupOptions}
-    ],
-    modifierGroups:[
-        {key:'name',label:'Название',type:'text'},
-        {key:'min',label:'Минимум',type:'number'},
-        {key:'max',label:'Максимум',type:'number'}
+        {key:'active',label:'В продаже',type:'bool'}
     ],
     halls:[
         {key:'name',label:'Название',type:'text'}
@@ -132,6 +143,19 @@ const fields:Record<RefKind,Field[]>={
         {key:'name',label:'Название',type:'text'},
         {key:'fee',label:'Стоимость',type:'number'},
         {key:'minOrder',label:'Мин. заказ',type:'number'}
+    ],
+    printers:[
+        {key:'name',label:'Название',type:'text'},
+        {key:'address',label:'ID принтера',type:'text'},
+        {key:'kind',label:'Вид',type:'select',options:()=>[{value:'receipt',label:'Чеки'},{value:'kitchen',label:'Кухня'}]},
+        {key:'main',label:'Главная касса',type:'bool'},
+        {key:'active',label:'Включён',type:'bool'}
+    ],
+    taxes:[
+        {key:'name',label:'Название',type:'text'},
+        {key:'rate',label:'Ставка, %',type:'number'},
+        {key:'included',label:'Входит в цену',type:'bool'},
+        {key:'active',label:'Включён',type:'bool'}
     ]
 }
 
@@ -141,7 +165,11 @@ const currentFields=computed(()=>{
     if(!isRef.value){
         return []
     }
-    return fields[kind.value]
+    const list=fields[kind.value]
+    if(!list){
+        return []
+    }
+    return list
 })
 const sectionName=computed(()=>{
     const found=sections.find(item=>item.key===section.value)
@@ -169,9 +197,6 @@ const rows=computed<Row[]>(()=>{
     if(name==='dishes'){
         return menu.dishes as unknown as Row[]
     }
-    if(name==='modifierGroups'){
-        return menu.modifierGroups as unknown as Row[]
-    }
     if(name==='halls'){
         return hall.halls as unknown as Row[]
     }
@@ -192,6 +217,12 @@ const rows=computed<Row[]>(()=>{
     }
     if(name==='deliveryZones'){
         return delivery.zones as unknown as Row[]
+    }
+    if(name==='taxes'){
+        return refStore.taxes as unknown as Row[]
+    }
+    if(name==='printers'){
+        return print.printers as unknown as Row[]
     }
     return []
 })
@@ -367,13 +398,9 @@ function openRef(row:Row|null){
         next.cookMinutes=10
         next.stationId=1
     }
-    if(!row&&section.value==='modifierGroups'){
-        next.max=1
-    }
-    modifiers.value=[]
-    if(row&&section.value==='modifierGroups'){
-        const list=row.modifiers as ModifierInput[]
-        modifiers.value=list.map(item=>({id:item.id,name:item.name,price:item.price}))
+    variants.value=[]
+    if(row&&section.value==='dishes'&&Array.isArray(row.variants)){
+        variants.value=(row.variants as {id:number,name:string,price:number}[]).map(item=>({id:item.id,name:item.name,price:item.price}))
     }
     if(row){
         editId.value=row.id
@@ -428,10 +455,18 @@ function buildData(){
             data[field.key]=value
         }
     }
-    if(section.value==='modifierGroups'){
-        data.modifiers=modifiers.value.map(item=>({id:item.id,name:item.name.trim(),price:Number(item.price)}))
+    if(section.value==='dishes'){
+        data.variants=variants.value.map(item=>({id:item.id,name:item.name.trim(),price:Number(item.price)}))
     }
     return data as Partial<RefInputs[RefKind]>
+}
+
+function addVariant(){
+    variants.value=[...variants.value,{name:'',price:0}]
+}
+
+function removeVariant(index:number){
+    variants.value=variants.value.filter((item,position)=>position!==index)
 }
 
 async function saveRef(){
@@ -525,14 +560,6 @@ function toggleMulti(key:string,id:number){
     }
 }
 
-function addModifier(){
-    modifiers.value=[...modifiers.value,{name:'',price:0}]
-}
-
-function removeModifier(index:number){
-    modifiers.value=modifiers.value.filter((item,position)=>position!==index)
-}
-
 function choose(next:Section){
     section.value=next
     notice.value=''
@@ -560,6 +587,8 @@ onMounted(async()=>{
     }
     try{
         await directory.load()
+        await print.loadPrinters()
+        await refStore.load()
     }catch(caught){
         error.value=errorText(caught)
     }
@@ -600,8 +629,8 @@ onMounted(async()=>{
                                     <td>{{directory.roleName(member.role)}}</td>
                                     <td>{{member.role==='cook'?(directory.stationName(member.stationId)||'Все цеха'):'—'}}</td>
                                     <td>{{member.pinSet?'задан':'не задан'}}</td>
-                                    <td><button type="button" class="rc-btn min-h-10 px-3" :class="member.active?'rc-btn--go':''" :aria-pressed="member.active" :aria-label="'Активен: '+member.name" @click="toggleActive(member)">{{member.active?'Да':'Нет'}}</button></td>
-                                    <td class="text-right"><AppButton :aria-label="'Изменить '+member.name" @click="openEmployee(member)">Изменить</AppButton></td>
+                                    <td><button type="button" class="rc-btn min-h-10 px-3" :class="member.active?'rc-btn--go':''" :aria-pressed="member.active" :aria-label="'Активен: '+member.name" :disabled="!editable(member)||member.id===myId" @click="toggleActive(member)">{{member.active?'Да':'Нет'}}</button></td>
+                                    <td class="text-right"><AppButton :aria-label="'Изменить '+member.name" :disabled="!editable(member)" @click="openEmployee(member)">Изменить</AppButton></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -611,7 +640,7 @@ onMounted(async()=>{
                                 <tr v-for="role in directory.roles" :key="role.id">
                                     <td class="font-semibold whitespace-nowrap">{{role.name}}</td>
                                     <td class="text-sm">{{role.rights.map(item=>rightNames[item]).join(', ')}}</td>
-                                    <td class="text-right"><AppButton :aria-label="'Права '+role.name" @click="openRole(role)">Права</AppButton></td>
+                                    <td class="text-right"><AppButton :aria-label="'Права '+role.name" :disabled="!canAssignRole(myRole,role.id)" @click="openRole(role)">Права</AppButton></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -655,8 +684,8 @@ onMounted(async()=>{
                 </label>
                 <label class="flex flex-col gap-1">
                     <span class="rc-eyebrow">Роль</span>
-                    <select v-model="employee.role" class="rc-input" aria-label="Роль">
-                        <option v-for="role in directory.roles" :key="role.id" :value="role.id">{{role.name}}</option>
+                    <select v-model="employee.role" class="rc-input" aria-label="Роль" :disabled="roleLocked&&editId!==null">
+                        <option v-for="role in roleChoices" :key="role.id" :value="role.id">{{role.name}}</option>
                     </select>
                 </label>
                 <label class="flex flex-col gap-1">
@@ -705,14 +734,14 @@ onMounted(async()=>{
                         </label>
                     </template>
                 </div>
-                <fieldset v-if="section==='modifierGroups'" class="flex flex-col gap-1">
-                    <legend class="rc-eyebrow pb-1">Модификаторы</legend>
-                    <div v-for="(item,index) in modifiers" :key="index" class="flex gap-2">
-                        <input v-model="item.name" type="text" class="rc-input flex-1" :aria-label="'Модификатор '+(index+1)" required>
-                        <input v-model.number="item.price" type="number" min="0" step="any" class="rc-input w-28" :aria-label="'Цена модификатора '+(index+1)">
-                        <AppButton variant="danger" :aria-label="'Убрать модификатор '+(index+1)" @click="removeModifier(index)">✕</AppButton>
+                <fieldset v-if="section==='dishes'" class="flex flex-col gap-1">
+                    <legend class="rc-eyebrow pb-1">Варианты (размер, вес, объём)</legend>
+                    <div v-for="(item,index) in variants" :key="index" class="flex gap-2">
+                        <input v-model="item.name" type="text" class="rc-input flex-1" placeholder="0.5 л" :aria-label="'Вариант '+(index+1)" required>
+                        <input v-model.number="item.price" type="number" min="0" step="any" class="rc-input w-28" :aria-label="'Цена варианта '+(index+1)">
+                        <AppButton variant="danger" :aria-label="'Убрать вариант '+(index+1)" @click="removeVariant(index)">✕</AppButton>
                     </div>
-                    <AppButton @click="addModifier">+ Модификатор</AppButton>
+                    <AppButton @click="addVariant">+ Вариант</AppButton>
                 </fieldset>
                 <div v-if="section==='tables'" class="flex flex-col gap-1">
                     <span class="rc-eyebrow">План зала</span>

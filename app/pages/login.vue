@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import {themeNames} from '~/stores/theme'
-
 definePageMeta({layout:'blank'})
 
 const failures=ref(0)
@@ -34,6 +32,8 @@ async function submit(){
         failures.value=0
         if(auth.employee&&auth.employee.role==='cook'){
             await navigateTo('/kitchen')
+        }else if(theme.name==='loyverse'&&(auth.can('order.create')||auth.can('pay'))){
+            await navigateTo('/sale')
         }else{
             await navigateTo('/')
         }
@@ -91,7 +91,7 @@ onBeforeUnmount(()=>{
         </div>
         <div class="rs-login__box">
             <form class="rs-login__card" @submit.prevent="submit">
-                <p class="text-[15px] leading-snug">Зарегистрируйтесь кодом сотрудника</p>
+                <p class="text-[15px] leading-snug rs-login__lead">{{theme.name==='loyverse'?'Введите PIN-код':'Зарегистрируйтесь кодом сотрудника'}}</p>
                 <p class="rs-login__error" role="alert">{{error}}</p>
                 <div class="rs-login__input" role="status" :aria-label="'Введено цифр: '+pin.length">
                     <span class="rs-login__hint">Код</span>
@@ -116,10 +116,7 @@ onBeforeUnmount(()=>{
                 <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 3v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 <span>Обновить</span>
             </button>
-            <button type="button" class="rs-login__tool" :aria-label="'Переключить тему на '+themeNames[theme.nextName]" @click="theme.toggle()">
-                <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
-                <span>{{themeNames[theme.nextName]}}</span>
-            </button>
+            <ThemeSwitch class="rs-login__tool"/>
         </div>
         <footer class="rs-login__foot">
             <ClientOnly>

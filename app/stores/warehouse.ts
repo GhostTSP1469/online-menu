@@ -15,6 +15,7 @@ export const docKindNames:Record<StockDocKind,string>={
     supplier_return:'Возврат поставщику',
     supplier_order:'Заказ поставщику',
     processing:'Акт переработки',
+    refund:'Возврат продажи',
     sale:'Списание продаж'
 }
 

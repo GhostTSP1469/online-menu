@@ -1,11 +1,11 @@
 import {defineStore} from 'pinia'
 import {ref,computed} from 'vue'
-import type {Order,OrderLine,Payment,SplitItem,OrderDocument,SeatGroup,PayType} from '~/types'
+import type {Order,OrderLine,Payment,SplitItem,OrderDocument,SeatGroup,PayType,Dining} from '~/types'
 import type {LineModifierInput,OrderUpdate} from '~/types/api'
 import {useApi} from '~/api'
 import {onChange} from '~/api/sync'
 
-export type AddOptions={modifiers?:number[],course?:number,qty?:number,seat?:number}
+export type AddOptions={modifiers?:number[],course?:number,qty?:number,seat?:number,variantId?:number}
 
 function toInput(ids:number[]):LineModifierInput[]{
     return ids.map(id=>({modifierId:id}))
@@ -185,8 +185,8 @@ export const useOrderStore=defineStore('order',()=>{
         return current.value
     }
 
-    async function create(tableId:number,guests:number){
-        current.value=await useApi().createOrder({tableId,guests})
+    async function create(tableId:number|null,guests:number,dining?:Dining){
+        current.value=await useApi().createOrder({tableId,guests,dining})
         currentCourse.value=1
         currentSeat.value=1
         documents.value=[]
@@ -200,7 +200,11 @@ export const useOrderStore=defineStore('order',()=>{
         let seat=currentSeat.value
         let qty=1
         let modifiers:number[]=[]
+        let variantId:number|undefined=undefined
         if(options){
+            if(options.variantId!==undefined){
+                variantId=options.variantId
+            }
             if(options.course!==undefined){
                 course=options.course
             }
@@ -218,11 +222,11 @@ export const useOrderStore=defineStore('order',()=>{
             current.value=await useApi().addLine(id,{dishId,qty,course,seat,modifiers:toInput(modifiers)})
             return
         }
-        const same=unsentLines.value.find(item=>item.dishId===dishId&&item.course===course&&item.seat===seat&&!item.modifiers.length)
+        const same=unsentLines.value.find(item=>item.dishId===dishId&&item.course===course&&item.seat===seat&&!item.modifiers.length&&(item.variantId||undefined)===variantId)
         if(same){
             current.value=await useApi().updateLine(id,same.id,{qty:same.qty+qty})
         }else{
-            current.value=await useApi().addLine(id,{dishId,qty,course,seat})
+            current.value=await useApi().addLine(id,{dishId,qty,course,seat,variantId})
         }
     }
 
@@ -336,6 +340,10 @@ export const useOrderStore=defineStore('order',()=>{
         current.value=await useApi().cancelPrecheck(requireId(),reasonId)
     }
 
+    async function cancel(reasonId:number|null){
+        current.value=await useApi().cancelOrder(requireId(),reasonId)
+    }
+
     async function prepay(payments:Payment[]){
         current.value=await useApi().prepay(requireId(),payments)
         entered.value=[]
@@ -379,9 +387,12 @@ export const useOrderStore=defineStore('order',()=>{
 
     onChange(async event=>{
         if(event.type==='order'&&current.value&&current.value.id===event.id){
-            current.value=await useApi().getOrder(event.id)
+            const fresh=await useApi().getOrder(event.id)
+            if(current.value&&current.value.id===fresh.id){
+                current.value=fresh
+            }
         }
     })
 
-    return {prepaidSum,due,prepay,current,currentCourse,currentSeat,documents,entered,enteredSum,remaining,change,addPayment,removePayment,clearPayments,payEntered,markupAmount,seats,seatGroups,setSeat,addSeat,setLineSeat,splitBySeats,applyMarkup,removeMarkup,update,loadDocuments,unsentLines,sentLines,isLocked,total,subtotal,discountAmount,courses,isCourseCalled,open,create,add,setQty,setModifiers,setLineCourse,setCourse,nextCourse,serveCourse,remove,send,applyDiscount,removeDiscount,split,moveTo,precheck,cancelPrecheck,pay,close}
+    return {cancel,prepaidSum,due,prepay,current,currentCourse,currentSeat,documents,entered,enteredSum,remaining,change,addPayment,removePayment,clearPayments,payEntered,markupAmount,seats,seatGroups,setSeat,addSeat,setLineSeat,splitBySeats,applyMarkup,removeMarkup,update,loadDocuments,unsentLines,sentLines,isLocked,total,subtotal,discountAmount,courses,isCourseCalled,open,create,add,setQty,setModifiers,setLineCourse,setCourse,nextCourse,serveCourse,remove,send,applyDiscount,removeDiscount,split,moveTo,precheck,cancelPrecheck,pay,close}
 })

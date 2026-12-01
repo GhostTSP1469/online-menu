@@ -1,4 +1,4 @@
-import type {Employee,Hall,Table,DeleteReason,PayType,Right,ModifierGroup,Discount,Markup,RoleRef,KitchenStation} from '~/types'
+import type {Employee,Hall,Table,DeleteReason,PayType,Right,ModifierGroup,Discount,Markup,RoleRef,KitchenStation,Printer,Tax} from '~/types'
 
 export type MockEmployee=Employee&{pin:string,active:boolean,stationId:number|null}
 
@@ -9,6 +9,7 @@ export const employees:MockEmployee[]=[
     {id:2,name:'Тимур',role:'waiter',pin:'2222',rights:['order.create','line.delete','precheck.print','order.split','order.move'],active:true,stationId:null},
     {id:3,name:'Кассир',role:'cashier',pin:'3333',rights:['order.create','order.any','line.delete','precheck.print','pay','reports','shift','shift.manage','shift.closeCash','shift.closeGeneral','order.split','order.move','delivery.manage','stoplist.edit'],active:true,stationId:null},
     {id:4,name:'Давид',role:'manager',pin:'9999',rights:allRights,active:true,stationId:null},
+    {id:12,name:'Владелец',role:'owner',pin:'1010',rights:allRights,active:true,stationId:null},
     {id:5,name:'Повар',role:'cook',pin:'5555',rights:['kitchen'],active:true,stationId:null},
     {id:6,name:'Кладовщик',role:'storekeeper',pin:'4444',rights:['warehouse.view','warehouse.edit'],active:true,stationId:null},
     {id:7,name:'Курьер Максим',role:'courier',pin:'7777',rights:['delivery.courier'],active:true,stationId:null},
@@ -91,15 +92,7 @@ export const modifierGroups:ModifierGroup[]=[
 
 export const weightDishIds:number[]=[43,44,45]
 
-export const dishModifierGroups:Record<number,number[]>={
-    37:[1,2],
-    75:[1,2],
-    76:[1,2],
-    77:[1,2],
-    43:[2,3],
-    44:[2,3],
-    45:[2,3]
-}
+export const dishModifierGroups:Record<number,number[]>={}
 
 export const discounts:Discount[]=[
     {id:1,name:'Скидка 5%',kind:'percent',value:5},
@@ -118,9 +111,20 @@ export const markups:Markup[]=[
 
 export const cashStation='Касса 1'
 
+export const taxes:Tax[]=[
+    {id:1,name:'НДС',rate:10,included:false,active:true}
+]
+
+export const printers:Printer[]=[
+    {id:1,name:'Главная касса',address:'PRN-01',kind:'receipt',main:true,active:true},
+    {id:2,name:'Бар',address:'PRN-02',kind:'receipt',main:false,active:true},
+    {id:3,name:'Кухня',address:'PRN-03',kind:'kitchen',main:false,active:true}
+]
+
 export const roles:RoleRef[]=[
     {id:'waiter',name:'Официант',rights:['order.create','line.delete','precheck.print','order.split','order.move']},
     {id:'cashier',name:'Кассир',rights:['order.create','order.any','line.delete','precheck.print','pay','reports','shift','shift.manage','shift.closeCash','shift.closeGeneral','order.split','order.move','delivery.manage','stoplist.edit']},
+    {id:'owner',name:'Владелец',rights:allRights.slice()},
     {id:'manager',name:'Менеджер',rights:allRights.slice()},
     {id:'cook',name:'Повар',rights:['kitchen']},
     {id:'courier',name:'Курьер',rights:['delivery.courier']},

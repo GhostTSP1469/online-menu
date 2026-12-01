@@ -1,6 +1,6 @@
 import {defineStore} from 'pinia'
 import {ref} from 'vue'
-import type {DeleteReason,PayType,Discount,Markup,ReasonSituation} from '~/types'
+import type {DeleteReason,PayType,Discount,Markup,ReasonSituation,Tax} from '~/types'
 import {useApi} from '~/api'
 import {onChange} from '~/api/sync'
 
@@ -10,6 +10,7 @@ export const useRefStore=defineStore('ref',()=>{
     const discounts=ref<Discount[]>([])
     const expenseCategories=ref<string[]>([])
     const markups=ref<Markup[]>([])
+    const taxes=ref<Tax[]>([])
     const loaded=ref(false)
 
     async function load(){
@@ -19,6 +20,7 @@ export const useRefStore=defineStore('ref',()=>{
         discounts.value=await api.getDiscounts()
         markups.value=await api.getMarkups()
         expenseCategories.value=await api.getExpenseCategories()
+        taxes.value=await api.getTaxes()
         loaded.value=true
     }
 
@@ -33,10 +35,10 @@ export const useRefStore=defineStore('ref',()=>{
     }
 
     onChange(event=>{
-        if(event.type==='refs'&&loaded.value&&(event.kind==='deleteReasons'||event.kind==='payTypes'||event.kind==='discounts'||event.kind==='markups')){
+        if(event.type==='refs'&&loaded.value&&(event.kind==='deleteReasons'||event.kind==='payTypes'||event.kind==='discounts'||event.kind==='markups'||event.kind==='taxes')){
             load()
         }
     })
 
-    return {deleteReasons,payTypes,discounts,markups,expenseCategories,load,reasonsFor}
+    return {taxes,deleteReasons,payTypes,discounts,markups,expenseCategories,load,reasonsFor}
 })

@@ -65,6 +65,7 @@ function money(value:number){
         <span class="rs-report__rule">{{rule}}</span>
         <span v-for="(item,index) in report.deletions.lines" :key="index" class="rs-report__row"><span>№{{item.orderNumber}} {{item.name}} x{{item.qty}} {{item.reason}}</span><span>{{money(item.amount)}}</span></span>
         <span v-if="report.deletions.lines.length>0" class="rs-report__rule">{{rule}}</span>
+        <span class="rs-report__row"><span>Возвраты</span><span>{{report.refunds?report.refunds.count:0}}   {{money(report.refunds?report.refunds.amount:0)}}</span></span>
         <span class="rs-report__row"><span>Аннулированные чеки</span><span>{{report.voids?report.voids.count:0}}   {{money(report.voids?report.voids.amount:0)}}</span></span>
         <span class="rs-report__rule">{{rule}}</span>
     </article>
