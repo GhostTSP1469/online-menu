@@ -56,7 +56,7 @@ onBeforeUnmount(()=>{
         <NuxtLink to="/" class="rs-bar__logo" aria-label="Главное меню">
             <img src="/favicon.svg" alt="">
         </NuxtLink>
-        <span class="rs-bar__ver">r-checker · Касса 1</span>
+        <span class="rs-bar__ver">r-checker, Касса 1</span>
         <h1 v-if="title" class="rs-bar__title">{{title}}</h1>
         <p v-else class="rs-bar__title rs-bar__title--date">{{date}}</p>
         <ClientOnly>

@@ -124,9 +124,9 @@ function timeText(item:Delivery){
     }
     const at=timeFormatter.format(new Date(item.desiredAt))
     if(left<0){
-        return at+' · опоздание '+(-left)+' мин'
+        return at+', опоздание '+(-left)+' мин'
     }
-    return at+' · осталось '+left+' мин'
+    return at+', осталось '+left+' мин'
 }
 
 async function take(id:number){
@@ -171,7 +171,7 @@ onBeforeUnmount(()=>{
         </header>
         <h1 class="cr-title">{{tabTitle}} <span class="cr-count">{{countOf(tab)}}</span></h1>
         <div class="cr-tabs" role="tablist" aria-label="Доставки">
-            <button v-for="item in tabs" :key="item.key" type="button" role="tab" class="cr-tab" :aria-selected="tab===item.key" @click="tab=item.key">{{item.name}} · {{countOf(item.key)}}</button>
+            <button v-for="item in tabs" :key="item.key" type="button" role="tab" class="cr-tab" :aria-selected="tab===item.key" @click="tab=item.key">{{item.name}}, {{countOf(item.key)}}</button>
         </div>
         <div class="cr-sum">
             <div>Наличных на руках <AppMoney :value="courier.summary.cashCollected" class="block text-[18px] font-bold cr-strong"/></div>
@@ -187,8 +187,8 @@ onBeforeUnmount(()=>{
                         <span>{{item.address}}</span>
                         <svg viewBox="0 0 24 24" class="cr-nav" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>
                     </div>
-                    <p class="cr-muted"><AppMoney :value="item.total"/> {{payWord(item)}}<template v-if="item.payKind==='cash'&&item.changeFrom!==null"> · <AppMoney :value="deliveryChange(item)"/> сдача с {{item.changeFrom}}</template></p>
-                    <p class="cr-muted">{{item.customerName}} · <span class="tabular-nums cr-link">{{item.phone}}</span><template v-if="item.comment"> · {{item.comment}}</template></p>
+                    <p class="cr-muted"><AppMoney :value="item.total"/> {{payWord(item)}}<template v-if="item.payKind==='cash'&&item.changeFrom!==null">, <AppMoney :value="deliveryChange(item)"/> сдача с {{item.changeFrom}}</template></p>
+                    <p class="cr-muted">{{item.customerName}}, <span class="tabular-nums cr-link">{{item.phone}}</span><template v-if="item.comment">, {{item.comment}}</template></p>
                     <div class="cr-chips">
                         <span class="cr-chip" :class="timeClass(item)" data-testid="courier-time">{{timeText(item)}}</span>
                         <span class="cr-chip">{{deliveryStatusNames[item.status]}}</span>

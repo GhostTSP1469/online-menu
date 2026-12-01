@@ -2648,10 +2648,6 @@
     pointer-events:none;
 }
 
-.cmap__note{
-    font-size:12px;
-    color:#53606d;
-}
 
 .cmap__crew{
     display:flex;

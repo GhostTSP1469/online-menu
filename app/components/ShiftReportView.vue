@@ -10,12 +10,12 @@ const title=computed(()=>{
         return 'Отчёт общей смены № '+props.report.shift.number
     }
     if(props.report.kind==='Z'&&props.report.cashShift){
-        return 'Z-отчёт · '+props.report.station+' · кассовая смена № '+props.report.cashShift.number
+        return 'Z-отчёт, '+props.report.station+', кассовая смена № '+props.report.cashShift.number
     }
     if(props.report.kind==='Z'){
-        return 'Z-отчёт · смена № '+props.report.shift.number
+        return 'Z-отчёт, смена № '+props.report.shift.number
     }
-    return 'X-отчёт · смена № '+props.report.shift.number
+    return 'X-отчёт, смена № '+props.report.shift.number
 })
 const created=computed(()=>formatter.format(new Date(props.report.createdAt)).replace(',',''))
 const day=computed(()=>dayFormatter.format(new Date(props.report.shift.openedAt)))
@@ -57,7 +57,7 @@ function money(value:number){
         <span>Касса</span>
         <span class="rs-report__row"><span>На начало</span><span>{{money(report.shift.startCash)}}</span></span>
         <span class="rs-report__row"><span>Внесения</span><span>{{money(report.cashIn)}}</span></span>
-        <span v-if="report.prepaid&&report.prepaid.count>0" class="rs-report__row"><span>Предоплаты открытых заказов: {{report.prepaid.count}}</span><span>{{money(report.prepaid.amount)}}</span></span>
+        <span v-if="report.prepaid&&report.prepaid.count>0" class="rs-report__row"><span>Предоплаты</span><span>{{money(report.prepaid.amount)}}</span></span>
         <span class="rs-report__row"><span>Изъятия</span><span>{{report.cashOut>0?'-':''}}{{money(report.cashOut)}}</span></span>
         <span class="rs-report__row font-bold"><span>Наличные в кассе</span><span>{{money(report.cashInDrawer)}}</span></span>
         <span class="rs-report__rule">{{rule}}</span>

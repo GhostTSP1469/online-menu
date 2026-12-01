@@ -93,7 +93,7 @@ onMounted(async()=>{
                     <thead><tr><th>Блюдо</th><th class="text-right">Цена</th><th class="text-right">Себест.</th></tr></thead>
                     <tbody>
                         <tr v-for="item in menu.dishes" :key="item.id" class="cursor-pointer" :class="dishId===item.id?'win-row--sel':''" tabindex="0" @click="choose(item.id)" @keydown.enter="choose(item.id)">
-                            <td>{{item.name}}<span v-if="!warehouse.recipeOf(item.id)" class="text-text-muted text-sm"> · нет техкарты</span></td>
+                            <td>{{item.name}}<span v-if="!warehouse.recipeOf(item.id)" class="text-text-muted text-sm">, нет техкарты</span></td>
                             <td class="text-right"><AppMoney :value="item.price"/></td>
                             <td class="text-right"><AppMoney :value="warehouse.recipeCost(item.id)"/></td>
                         </tr>

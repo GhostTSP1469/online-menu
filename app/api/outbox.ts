@@ -101,13 +101,13 @@ export function onStatus(cb:StatusListener){
 
 function enqueue(method:string,args:unknown[]){
     if(hasSecret(method,args)){
-        return new ApiError(0,'Нет связи: это действие выполняется только онлайн')
+        return new ApiError(0,'Нет связи')
     }
     const list=readQueue()
     list.push({id:Date.now()+'-'+Math.random(),method,args,at:new Date().toISOString(),by:currentEmployeeId()})
     writeQueue(list)
     changed()
-    return new ApiError(0,'Нет связи: действие сохранено и уйдёт, когда появится сеть')
+    return new ApiError(0,'Нет связи, действие в очереди')
 }
 
 export async function flush(){
@@ -120,7 +120,7 @@ export async function flush(){
         while(list.length){
             const item=list[0]!
             if(item.by!==undefined&&item.by!==null&&item.by!==currentEmployeeId()){
-                lastError='В очереди действия другого сотрудника: они уйдут, когда он снова войдёт'
+                lastError='В очереди действия другого сотрудника'
                 break
             }
             const method=target[item.method]

@@ -137,7 +137,7 @@ const hint=computed(()=>{
         return reasonTitle.value
     }
     if(order.isLocked){
-        return 'Напечатан пречек — чтобы менять заказ, отмените пречек'
+        return 'Напечатан пречек'
     }
     if(panel.value==='seat'){
         return 'Выбор места'
@@ -232,7 +232,7 @@ async function run(action:()=>Promise<unknown>){
         await action()
     }catch(caught){
         if(caught instanceof ApiError&&caught.status===0){
-            notice.value='Нет связи — действие в очереди'
+            notice.value='Нет связи'
         }else if(caught instanceof Error){
             error.value=caught.message
         }else{

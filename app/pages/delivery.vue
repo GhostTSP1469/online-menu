@@ -239,10 +239,10 @@ onMounted(async()=>{
                         </div>
                         <h3 class="dl-caps">Данные гостя</h3>
                         <dl class="dl-grid2">
-                            <dt>Гость</dt><dd>{{current.customerName}} · <span class="tabular-nums">{{current.phone}}</span></dd>
-                            <template v-if="current.type==='delivery'"><dt>Адрес</dt><dd>{{current.address}} · {{current.zoneName}}</dd></template>
+                            <dt>Гость</dt><dd>{{current.customerName}}, <span class="tabular-nums">{{current.phone}}</span></dd>
+                            <template v-if="current.type==='delivery'"><dt>Адрес</dt><dd>{{current.address}}, {{current.zoneName}}</dd></template>
                             <dt>Ко времени</dt><dd>{{timeOf(current.desiredAt)}}</dd>
-                            <dt>Оплата</dt><dd>{{payKindNames[current.payKind]}}<template v-if="current.changeFrom!==null"> · сдача с {{current.changeFrom}} = <AppMoney :value="deliveryChange(current)"/></template></dd>
+                            <dt>Оплата</dt><dd>{{payKindNames[current.payKind]}}<template v-if="current.changeFrom!==null">, сдача с {{current.changeFrom}} = <AppMoney :value="deliveryChange(current)"/></template></dd>
                             <template v-if="current.comment"><dt>Комментарий</dt><dd>{{current.comment}}</dd></template>
                             <template v-if="current.cancelReason"><dt>Причина отмены</dt><dd>{{current.cancelReason}}</dd></template>
                         </dl>

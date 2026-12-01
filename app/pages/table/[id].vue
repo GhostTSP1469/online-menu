@@ -188,7 +188,7 @@ onMounted(async()=>{
                 <button v-for="(item,index) in orders" :key="item.id" type="button" role="listitem" class="rs-card" :class="item.status==='precheck'?'rs-card--pre':''" @click="open(item)">
                     <span class="rs-card__top"><span class="rs-card__table">{{label(index)}}</span><span class="rs-card__sum">{{money(item.total)}}</span></span>
                     <span class="rs-card__row"><span>{{auth.employee&&item.waiterId===auth.employee.id?auth.employee.name:'Официант '+item.waiterId}}</span><span>{{timeFormatter.format(new Date(item.openedAt))}}</span></span>
-                    <span class="pl-1">{{item.status==='precheck'?'Пречек':'Основная'}} · Заказ № {{item.number}}</span>
+                    <span class="pl-1">{{item.status==='precheck'?'Пречек':'Основная'}}, Заказ № {{item.number}}</span>
                     <span class="rs-card__big">Гостей: {{item.guests}}</span>
                 </button>
             </div>
@@ -205,7 +205,7 @@ onMounted(async()=>{
                 </div>
                 <span class="rs-label mt-3">Заказы стола</span>
                 <div class="grid grid-cols-6 gap-1">
-                    <button v-for="(item,index) in orders" :key="item.id" type="button" class="rs-key rs-key--small min-h-[60px]!" @click="open(item)">{{label(index)}} · {{money(item.total)}}</button>
+                    <button v-for="(item,index) in orders" :key="item.id" type="button" class="rs-key rs-key--small min-h-[60px]!" @click="open(item)">{{label(index)}}, {{money(item.total)}}</button>
                     <span v-for="index in Math.max(0,6-orders.length)" :key="'e'+index" class="rs-key rs-key--hatch min-h-[60px]" aria-hidden="true"></span>
                 </div>
                 <span class="rs-label mt-3">Осн. Официант</span>
@@ -218,7 +218,7 @@ onMounted(async()=>{
                 <span class="rs-label">Кол-во гостей</span>
                 <div class="rs-value text-[28px]!">{{guests||'—'}}</div>
                 <span class="rs-label">Стол</span>
-                <div class="rs-value">{{tableName}}<template v-if="table"> · {{table.seats}} мест</template></div>
+                <div class="rs-value">{{tableName}}<template v-if="table">, {{table.seats}} мест</template></div>
                 <span class="rs-label">Зал</span>
                 <div class="rs-value">{{hallName}}</div>
                 <span class="rs-label">Осн. Официант</span>
@@ -228,7 +228,7 @@ onMounted(async()=>{
         <aside class="rs-side" aria-label="Клавиатура">
             <div class="rs-info">
                 <div>Время создания: {{creating?timeFormatter.format(startedAt):'—'}}</div>
-                <div>Стол: {{tableName}} · {{hallName}}</div>
+                <div>Стол: {{tableName}}, {{hallName}}</div>
             </div>
             <output class="rs-field" :class="[hint?'rs-field--hint':'',creating?'rs-field--active':'']" aria-live="polite">{{field}}</output>
             <div class="rs-numpad">

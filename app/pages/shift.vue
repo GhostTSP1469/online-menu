@@ -162,10 +162,10 @@ onMounted(async()=>{
             <div v-if="shift.current" class="rs-info text-[12px]!">
                 <div class="flex justify-between"><span>Общая смена № {{shift.current.number}}</span><span>открыта {{dateOf(shift.current.openedAt)}}</span></div>
                 <div class="flex justify-between"><span>Внесено: <AppMoney :value="moveTotals.cashIn"/></span><span>Изъято: <AppMoney :value="moveTotals.cashOut"/></span></div>
-                <div v-if="shift.cash" class="flex justify-between"><span>{{shift.cash.station}} · кассовая № {{shift.cash.number}}</span><span>открыта {{dateOf(shift.cash.openedAt)}}</span></div>
-                <div v-else role="status">Касса 1 · кассовая смена закрыта</div>
+                <div v-if="shift.cash" class="flex justify-between"><span>{{shift.cash.station}}, кассовая № {{shift.cash.number}}</span><span>открыта {{dateOf(shift.cash.openedAt)}}</span></div>
+                <div v-else role="status">Касса 1, кассовая смена закрыта</div>
             </div>
-            <p v-else class="rs-info text-[12px]!" role="status">Смена закрыта · откроется с первым заказом</p>
+            <p v-else class="rs-info text-[12px]!" role="status">Смена закрыта, откроется с первым заказом</p>
             <div v-if="shift.current" class="rs-group">
                 <span class="rs-group__label">Смена</span>
                 <div class="rs-tiles">
@@ -185,7 +185,7 @@ onMounted(async()=>{
                 <p v-if="archiveList.length===0" class="rs-label">Закрытых смен нет</p>
                 <div class="rs-list">
                     <button v-for="(report,index) in archiveList" :key="index" type="button" class="rs-list__item" :aria-pressed="shown===report" @click="shown=report">
-                        <span>{{reportName(report)}} · {{dateOf(report.createdAt)}}</span>
+                        <span>{{reportName(report)}}, {{dateOf(report.createdAt)}}</span>
                         <AppMoney :value="report.revenue"/>
                     </button>
                 </div>
@@ -194,7 +194,7 @@ onMounted(async()=>{
                 <span class="rs-group__label">Движение наличных</span>
                 <p v-if="shift.current.cashMoves.length===0" class="rs-label">Пока не было</p>
                 <div v-for="move in shift.current.cashMoves" :key="move.id" class="flex justify-between gap-2 border-b rs-move py-1 text-[12px]">
-                    <span>{{dateOf(move.at)}} · {{move.kind==='in'?'Внесение':'Изъятие'}}<span v-if="move.comment" class="rs-move__note"> · {{move.comment}}</span></span>
+                    <span>{{dateOf(move.at)}}, {{move.kind==='in'?'Внесение':'Изъятие'}}<span v-if="move.comment" class="rs-move__note">, {{move.comment}}</span></span>
                     <span class="font-bold">{{move.kind==='in'?'+':'−'}}<AppMoney :value="move.amount"/></span>
                 </div>
             </div>

@@ -6,7 +6,7 @@ const warehouse=useWarehouseStore()
 const tab=ref<Tab>('stock')
 const error=ref('')
 const tabs:{key:Tab,name:string}[]=[{key:'stock',name:'Остатки'},{key:'docs',name:'Документы'},{key:'products',name:'Товары'},{key:'recipes',name:'Техкарты'},{key:'suppliers',name:'Поставщики'},{key:'movement',name:'Движение товара'}]
-const captions:Record<Tab,string>={stock:'Остатки товаров',docs:'Накладные',products:'Товары',recipes:'Калькуляционные карты',suppliers:'Корреспонденты — поставщики',movement:'Движение товара'}
+const captions:Record<Tab,string>={stock:'Остатки товаров',docs:'Накладные',products:'Товары',recipes:'Калькуляционные карты',suppliers:'Поставщики',movement:'Движение товара'}
 const isStorekeeper=computed(()=>auth.employee!==null&&auth.employee.role==='storekeeper')
 
 onMounted(async()=>{
@@ -25,7 +25,7 @@ onMounted(async()=>{
         <div class="win-frame flex-1">
             <div class="win-caption">
                 <img src="/favicon.svg" alt="">
-                <h1 class="win-caption__text">Склад · {{captions[tab]}}</h1>
+                <h1 class="win-caption__text">Склад, {{captions[tab]}}</h1>
                 <span v-if="warehouse.loading" role="status">Загрузка…</span>
                 <span class="win-cap-btn" aria-hidden="true">_</span>
                 <span class="win-cap-btn" aria-hidden="true">□</span>

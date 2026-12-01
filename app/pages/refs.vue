@@ -334,7 +334,7 @@ function emptyValue(field:Field){
 
 function errorText(caught:unknown){
     if(caught instanceof ApiError&&caught.status===0){
-        return 'Нет связи — действие в очереди'
+        return 'Нет связи'
     }
     if(caught instanceof Error){
         return caught.message
@@ -571,7 +571,7 @@ onMounted(async()=>{
         <div class="win-frame flex-1">
             <div class="win-caption">
                 <img src="/favicon.svg" alt="">
-                <h1 class="win-caption__text">Справочники · {{sectionName}}</h1>
+                <h1 class="win-caption__text">Справочники, {{sectionName}}</h1>
                 <span v-if="directory.saving" role="status">Сохранение…</span>
                 <span class="win-cap-btn" aria-hidden="true">_</span>
                 <span class="win-cap-btn" aria-hidden="true">□</span>
@@ -660,7 +660,7 @@ onMounted(async()=>{
                     </select>
                 </label>
                 <label class="flex flex-col gap-1">
-                    <span class="rc-eyebrow">PIN · {{editId===null?'не задан':(directory.staff.find(item=>item.id===editId)||{pinSet:false}).pinSet?'задан':'не задан'}}</span>
+                    <span class="rc-eyebrow">PIN, {{editId===null?'не задан':(directory.staff.find(item=>item.id===editId)||{pinSet:false}).pinSet?'задан':'не задан'}}</span>
                     <input v-model="employee.pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]*" class="rc-input" aria-label="PIN" :placeholder="editId===null?'4–8 цифр':'не менять'">
                 </label>
                 <label v-if="employee.role==='cook'" class="flex flex-col gap-1">
@@ -715,15 +715,15 @@ onMounted(async()=>{
                     <AppButton @click="addModifier">+ Модификатор</AppButton>
                 </fieldset>
                 <div v-if="section==='tables'" class="flex flex-col gap-1">
-                    <span class="rc-eyebrow">План зала: перетащите стол, угол меняет размер</span>
+                    <span class="rc-eyebrow">План зала</span>
                     <div ref="plan" class="rc-floor rc-plan">
                         <span v-for="item in planTables" :key="item.id" class="rc-plan__item" :style="placeOf(item)">{{item.name}}</span>
-                        <span class="rc-plan__item rc-plan__item--current rc-plan__item--drag" :class="planClash?'rc-plan__item--clash':''" :style="planCurrent" tabindex="0" role="group" :aria-label="'Стол '+(draft.name||'')+' на плане, стрелки двигают, Shift со стрелками меняет размер'" @pointerdown="startDrag($event,'move')" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag" @keydown="nudge">
+                        <span class="rc-plan__item rc-plan__item--current rc-plan__item--drag" :class="planClash?'rc-plan__item--clash':''" :style="planCurrent" tabindex="0" role="group" :aria-label="'Стол '+(draft.name||'')" @pointerdown="startDrag($event,'move')" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag" @keydown="nudge">
                             {{draft.name||'?'}}
                             <span class="rc-plan__grip" aria-hidden="true" @pointerdown.stop="startDrag($event,'size')" @pointermove="moveDrag" @pointerup="endDrag" @pointercancel="endDrag"></span>
                         </span>
                     </div>
-                    <p v-if="planClash" role="status" class="win-bad text-sm">Стол наезжает на стол {{planClash}}</p>
+                    <p v-if="planClash" role="status" class="win-bad text-sm">Пересекается со столом {{planClash}}</p>
                 </div>
                 <p v-if="formError" role="alert" class="win-bad font-semibold">{{formError}}</p>
                 <div class="flex justify-end gap-2">

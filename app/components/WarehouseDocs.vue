@@ -62,10 +62,10 @@ function docTarget(item:StockDoc){
         return warehouse.warehouseName(item.warehouseId)+' → '+warehouse.warehouseName(item.toWarehouseId)
     }
     if(item.supplierId!==null){
-        return warehouse.warehouseName(item.warehouseId)+' · '+warehouse.supplierName(item.supplierId)
+        return warehouse.warehouseName(item.warehouseId)+', '+warehouse.supplierName(item.supplierId)
     }
     if(item.reason){
-        return warehouse.warehouseName(item.warehouseId)+' · '+item.reason
+        return warehouse.warehouseName(item.warehouseId)+', '+item.reason
     }
     return warehouse.warehouseName(item.warehouseId)
 }

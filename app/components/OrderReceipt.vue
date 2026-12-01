@@ -204,7 +204,7 @@ onBeforeUnmount(()=>{
             <div class="rk-head__info">
                 <span>{{dateFormatter.format(opened)}} {{timeFormatter.format(opened)}}</span>
                 <span>{{dateFormatter.format(now)}} {{timeFormatter.format(now).replace(':',' ')}}</span>
-                <span class="flex justify-between gap-2"><span class="truncate">{{place}} · № {{order.number}}</span><span>*/{{order.guests}}</span></span>
+                <span class="flex justify-between gap-2"><span class="truncate">{{place}}, № {{order.number}}</span><span>*/{{order.guests}}</span></span>
             </div>
             <dl class="rk-head__sums">
                 <dt>{{firstLabel}}</dt>
@@ -242,14 +242,14 @@ onBeforeUnmount(()=>{
                         <p v-if="line.discount&&!line.deleted" class="rk-sub" :class="rowClass(line)" data-testid="line-discount">
                             <span class="rk-sub__arrow">▼</span>
                             <span></span>
-                            <span>Скидка · {{line.discount.name}}</span>
+                            <span>Скидка, {{line.discount.name}}</span>
                             <span class="rk-row__sum">−{{money(line.discountAmount)}}</span>
                             <span></span>
                         </p>
                         <p v-if="line.markup&&!line.deleted" class="rk-sub" :class="rowClass(line)" data-testid="line-markup">
                             <span class="rk-sub__arrow rk-sub__arrow--up">▲</span>
                             <span></span>
-                            <span>Наценка · {{line.markup.name}}</span>
+                            <span>Наценка, {{line.markup.name}}</span>
                             <span class="rk-row__sum">+{{money(line.markupAmount)}}</span>
                             <span></span>
                         </p>
@@ -274,14 +274,14 @@ onBeforeUnmount(()=>{
                 <p v-if="order.discount" class="rk-sub">
                     <span class="rk-sub__arrow">▼</span>
                     <span></span>
-                    <span>Скидка · {{order.discount.name}}</span>
+                    <span>Скидка, {{order.discount.name}}</span>
                     <span class="rk-row__sum">−{{money(order.discountAmount)}}</span>
                     <span></span>
                 </p>
                 <p v-if="order.markup" class="rk-sub">
                     <span class="rk-sub__arrow rk-sub__arrow--up">▲</span>
                     <span></span>
-                    <span>Наценка · {{order.markup.name}}</span>
+                    <span>Наценка, {{order.markup.name}}</span>
                     <span class="rk-row__sum">+{{money(order.markupAmount)}}</span>
                     <span></span>
                 </p>

@@ -71,7 +71,6 @@ const crew=computed(()=>{
                 </g>
                 <g class="cmap__home"><circle cx="50" cy="50" r="4"/><text x="50" y="51.3">Р</text></g>
             </svg>
-            <figcaption class="cmap__note">Схема: ресторан в центре, кольца — зоны доставки. Без GPS, точки расставлены по зоне заказа.</figcaption>
         </figure>
         <aside class="flex flex-col gap-2 overflow-auto min-h-0" aria-label="Курьеры">
             <section v-for="item in crew" :key="item.id" class="cmap__crew">

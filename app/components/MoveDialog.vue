@@ -17,7 +17,7 @@ const tableName=computed(()=>{
     for(const item of hall.halls){
         const found=item.tables.find((table)=>table.id===props.tableId)
         if(found){
-            return item.name+' · стол '+found.name
+            return item.name+', стол '+found.name
         }
     }
     return '—'

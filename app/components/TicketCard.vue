@@ -51,7 +51,7 @@ async function run(action:()=>Promise<unknown>){
         await action()
     }catch(caught){
         if(caught instanceof ApiError&&caught.status===0){
-            emit('error','Нет связи — действие в очереди')
+            emit('error','Нет связи')
         }else if(caught instanceof Error){
             emit('error',caught.message)
         }
@@ -86,7 +86,7 @@ function bump(){
             <span class="kds-ticket__no">{{ticket.orderNumber}}</span>
         </header>
         <p class="kds-ticket__sub">
-            <span>{{place}} · № {{ticket.orderNumber}} · пакет {{ticket.packageNo}}</span>
+            <span>{{place}}, № {{ticket.orderNumber}}, пакет {{ticket.packageNo}}</span>
             <span :class="late?'font-bold kds-late-text':''">{{leftText}}</span>
         </p>
         <ul class="flex flex-col">
@@ -95,7 +95,7 @@ function bump(){
                 <span class="flex-1 min-w-0">
                     <span class="block font-medium">{{line.name}}</span>
                     <span v-for="modifier in line.modifiers" :key="modifier.modifierId" class="kds-line__mods">{{modifier.name}}</span>
-                    <span v-if="line.course>1" class="kds-line__course">Подача {{line.course}}<template v-if="waiting(line)"> · ждёт подачи</template></span>
+                    <span v-if="line.course>1" class="kds-line__course">Подача {{line.course}}<template v-if="waiting(line)">, ждёт подачи</template></span>
                 </span>
                 <button type="button" class="kds-act" :class="'kds-act--'+line.kitchenState" :disabled="busy" @click="next(line)">{{stepName(line)}}</button>
             </li>

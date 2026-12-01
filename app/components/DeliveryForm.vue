@@ -234,7 +234,7 @@ onMounted(async()=>{
                 <span v-if="phoneError" class="dl-err text-sm">{{phoneError}}</span>
             </label>
             <div v-if="delivery.customers.length" class="flex flex-col gap-1" role="listbox" aria-label="Найденные гости">
-                <button v-for="item in delivery.customers" :key="item.id" type="button" role="option" class="dl-option" @click="pick(item)">{{item.name}} · {{item.phone}}<span class="text-sm dl-muted">&nbsp;· {{item.orders}} зак.</span></button>
+                <button v-for="item in delivery.customers" :key="item.id" type="button" role="option" class="dl-option" @click="pick(item)">{{item.name}}, {{item.phone}}<span class="text-sm dl-muted">&nbsp; {{item.orders}} зак.</span></button>
             </div>
             <input v-model="name" type="text" maxlength="60" class="dl-input" aria-label="Имя гостя" placeholder="Имя">
             <template v-if="type==='delivery'">
@@ -246,7 +246,7 @@ onMounted(async()=>{
                 <input v-if="addressId===null" v-model="address" type="text" maxlength="120" class="dl-input" aria-label="Адрес" placeholder="Улица, номер дома, квартира">
             </template>
             <label class="flex flex-col gap-1"><span class="dl-caps">Зона доставки</span>
-                <select v-model="zoneId" class="dl-input" aria-label="Зона"><option v-for="item in delivery.zones" :key="item.id" :value="item.id">{{item.name}} · {{item.fee}} с</option></select>
+                <select v-model="zoneId" class="dl-input" aria-label="Зона"><option v-for="item in delivery.zones" :key="item.id" :value="item.id">{{item.name}}, {{item.fee}} с</option></select>
             </label>
             <input v-model="comment" type="text" maxlength="120" class="dl-input" aria-label="Комментарий" placeholder="Комментарий к заказу">
             <h2 class="dl-caps pt-1">Получение заказа</h2>
@@ -259,12 +259,12 @@ onMounted(async()=>{
                 <div class="dl-card" aria-label="Карточка гостя">
                     <div class="flex justify-between gap-2"><span class="font-semibold">{{customer.name}}</span><span class="dl-card__level">{{customer.level}}</span></div>
                     <div class="flex justify-between gap-2 text-sm"><span>Бонусы</span><AppMoney :value="customer.bonus" class="font-semibold"/></div>
-                    <div class="flex justify-between gap-2 text-sm dl-muted"><span>Начислено {{customer.bonusEarned}}, списано {{customer.bonusUsed}}</span><span>5% от заказа</span></div>
-                    <label v-if="customer.bonus>0" class="flex items-center gap-2 min-h-9"><input v-model="useBonus" type="checkbox" class="w-5 h-5"><span>Списать бонусы, до половины суммы</span></label>
+                    <div class="flex justify-between gap-2 text-sm dl-muted"><span>Начислено {{customer.bonusEarned}}</span></div>
+                    <label v-if="customer.bonus>0" class="flex items-center gap-2 min-h-9"><input v-model="useBonus" type="checkbox" class="w-5 h-5"><span>Списать бонусы</span></label>
                 </div>
-                <h3 class="dl-caps pt-1">История гостя · {{customer.orders}} зак. на <AppMoney :value="customer.spent"/></h3>
+                <h3 class="dl-caps pt-1">История гостя, {{customer.orders}} зак. на <AppMoney :value="customer.spent"/></h3>
                 <p v-if="delivery.history.length===0" class="text-sm dl-muted">Заказов не было</p>
-                <div v-for="item in delivery.history" :key="item.id" class="flex justify-between text-sm"><span>{{dateOf(item.createdAt)}} № {{item.number}} · {{deliveryStatusNames[item.status]}}</span><AppMoney :value="item.total"/></div>
+                <div v-for="item in delivery.history" :key="item.id" class="flex justify-between text-sm"><span>{{dateOf(item.createdAt)}} № {{item.number}}, {{deliveryStatusNames[item.status]}}</span><AppMoney :value="item.total"/></div>
             </template>
         </form>
         <div class="grid grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] gap-5 px-6 py-5 min-h-0">
@@ -293,7 +293,7 @@ onMounted(async()=>{
                     <dt class="dl-strong">Доставка</dt><dd class="text-right"><AppMoney :value="fee"/></dd>
                     <dt class="dl-strong font-bold">Общая сумма</dt><dd class="text-right text-lg font-bold"><AppMoney :value="subtotal+fee"/></dd>
                 </dl>
-                <p v-if="zone&&type==='delivery'&&subtotal<zone.minOrder" class="text-sm dl-warn">Минимальный заказ в зоне — {{zone.minOrder}}</p>
+                <p v-if="zone&&type==='delivery'&&subtotal<zone.minOrder" class="text-sm dl-warn">Минимальный заказ: {{zone.minOrder}}</p>
                 <p v-if="error" role="alert" class="dl-err">{{error}}</p>
                 <div class="flex gap-2">
                     <button type="button" class="dl-btn dl-btn--text flex-1" @click="emit('close')">Отмена</button>

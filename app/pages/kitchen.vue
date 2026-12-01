@@ -25,7 +25,7 @@ async function run(action:()=>Promise<unknown>){
         await action()
     }catch(caught){
         if(caught instanceof ApiError&&caught.status===0){
-            error.value='Нет связи — действие в очереди'
+            error.value='Нет связи'
         }else if(caught instanceof Error){
             error.value=caught.message
         }
@@ -133,7 +133,7 @@ onBeforeUnmount(()=>{
         <div class="flex flex-col min-h-0">
             <p v-if="error" role="alert" class="kds-msg">{{error}}</p>
             <div ref="scroller" class="kds-board flex-1 min-h-0" @scroll="measure">
-                <p v-if="kitchen.tickets.length===0" class="kds-empty" role="status">Заказов нет · {{kitchen.stationName(kitchen.stationId)}}</p>
+                <p v-if="kitchen.tickets.length===0" class="kds-empty" role="status">Заказов нет, {{kitchen.stationName(kitchen.stationId)}}</p>
                 <KitchenPass v-if="pass" :tickets="kitchen.tickets" @error="error=$event"/>
                 <KitchenBoard v-else :tickets="kitchen.tickets" @error="error=$event"/>
             </div>

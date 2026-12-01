@@ -64,7 +64,7 @@ function payText(order:Order){
 
 function errorText(caught:unknown){
     if(caught instanceof ApiError&&caught.status===0){
-        return 'Нет связи — аннулирование возможно только онлайн'
+        return 'Нет связи'
     }
     if(caught instanceof Error){
         return caught.message

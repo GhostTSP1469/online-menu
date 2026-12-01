@@ -26,7 +26,7 @@ function labelOf(dish:Dish){
 
 <template>
     <div class="flex flex-col gap-2 min-h-0">
-        <p v-if="locked" role="status" class="rc-panel px-4 py-3 text-text-muted">Напечатан пречек — чтобы менять заказ, отмените пречек</p>
+        <p v-if="locked" role="status" class="rc-panel px-4 py-3 text-text-muted">Напечатан пречек</p>
         <p v-else-if="dishes.length===0" class="px-1 py-3 text-text-muted">В категории нет блюд</p>
         <div class="rc-menu flex-1 min-h-0">
             <TileButton v-for="dish in dishes" :key="dish.id" :stop="dish.stop" :disabled="locked" :aria-label="labelOf(dish)" @click="emit('add',dish.id)">

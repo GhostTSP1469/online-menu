@@ -120,8 +120,8 @@ function close(){
                 <button v-else type="button" class="rk-key rk-key--go" aria-label="Закрыть чек" :disabled="remaining>0||busy" @click="close">✔</button>
                 <button type="button" class="rk-key rk-key--stop rk-key--go" aria-label="Назад к заказу" @click="emit('back')">✖</button>
             </div>
-            <p v-if="prepay" class="rk-hint">Предоплата: введите сумму и выберите вид оплаты</p>
-            <p v-else-if="prepaid>0" class="rk-hint">Режим оплаты, предоплачено {{money(prepaid)}}</p>
+            <p v-if="prepay" class="rk-hint">Предоплата</p>
+            <p v-else-if="prepaid>0" class="rk-hint">Предоплачено {{money(prepaid)}}</p>
             <p v-else class="rk-hint">Режим оплаты</p>
         </div>
     </section>

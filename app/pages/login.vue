@@ -101,7 +101,7 @@ onBeforeUnmount(()=>{
                 </div>
                 <div class="rs-login__input rs-login__input--idle">
                     <span class="rs-login__hint">Станция</span>
-                    <span class="text-[15px]">Касса 1 · Набережная</span>
+                    <span class="text-[15px]">Касса 1, Набережная</span>
                 </div>
                 <button type="submit" class="rs-login__enter" :disabled="pin.length<4||busy">Ввод</button>
             </form>

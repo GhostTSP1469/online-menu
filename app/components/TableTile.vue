@@ -53,7 +53,7 @@ const label=computed(()=>{
             <span class="rs-tbl__num">{{table.name}}</span>
             <template v-if="orders.length>0">
                 <AppMoney :value="sum" class="rs-tbl__sum"/>
-                <span class="rs-tbl__meta">гостей {{guests}}<template v-if="orders.length>1"> · заказов {{orders.length}}</template></span>
+                <span class="rs-tbl__meta">гостей {{guests}}<template v-if="orders.length>1">, заказов {{orders.length}}</template></span>
             </template>
             <span v-else class="rs-tbl__meta">{{seatsText}}</span>
         </span>

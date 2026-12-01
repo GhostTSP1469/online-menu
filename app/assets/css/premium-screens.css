@@ -2211,10 +2211,6 @@
 }
 
 :root[data-theme="premium"] .cmap__zone,
-:root[data-theme="premium"] .cmap__note{
-    fill:var(--p-ink-3);
-    color:var(--p-ink-3);
-}
 
 :root[data-theme="premium"] .cmap__home circle{
     fill:var(--p-accent);

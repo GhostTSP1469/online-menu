@@ -73,7 +73,7 @@ function all(line:OrderLine){
             <li v-for="line in lines" :key="line.id" class="rc-panel flex items-center gap-2 px-3 py-1">
                 <span class="flex-1 min-w-0">
                     <span class="font-semibold">{{line.name}}</span>
-                    <span class="text-sm text-text-muted"> · в заказе {{line.qty}}</span>
+                    <span class="text-sm text-text-muted">, в заказе {{line.qty}}</span>
                 </span>
                 <AppButton :aria-label="'Меньше: '+line.name" :disabled="qtyOf(line)===0" @click="change(line,-1)">−</AppButton>
                 <output class="rc-lcd min-w-12 min-h-12 flex items-center justify-center text-xl font-bold" :aria-label="'Перенести: '+line.name">{{qtyOf(line)}}</output>

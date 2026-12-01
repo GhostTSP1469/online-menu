@@ -241,7 +241,7 @@ function staffView(item:MockEmployee):StaffMember{
 
 function checkPin(pin:unknown,selfId:number){
     if(typeof pin!=='string'||!/^\d{4,8}$/.test(pin)){
-        throw new ApiError(400,'PIN — от 4 до 8 цифр')
+        throw new ApiError(400,'PIN от 4 до 8 цифр')
     }
     if(employees.some(item=>item.pin===pin&&item.id!==selfId)){
         throw new ApiError(409,'Такой PIN уже занят')
@@ -293,7 +293,7 @@ function reservePortions(lines:OrderLine[]){
     for(const id of ids){
         const dish=dishes.find(item=>item.id===id)!
         if(dish.remaining!==null&&dish.remaining<need[id]!){
-            throw new ApiError(409,'Осталось порций: '+dish.remaining+' — '+dish.name)
+            throw new ApiError(409,'Осталось порций: '+dish.remaining+', '+dish.name)
         }
     }
     for(const id of ids){
@@ -1856,7 +1856,7 @@ function checkUnpost(db:Db,doc:StockDoc){
     for(const other of db.stockDocs){
         if(other.status==='posted'&&other.kind==='inventory'&&other.id!==doc.id&&isLater(other,doc)){
             if(effects.some(effect=>effect.warehouseId===other.warehouseId&&other.lines.some(line=>line.productId===effect.productId))){
-                throw new ApiError(409,'Позже проведена инвентаризация №'+other.number+' по этим товарам — сначала отмените её')
+                throw new ApiError(409,'Позже проведена инвентаризация №'+other.number+', сначала отмените её')
             }
         }
     }
@@ -2245,7 +2245,7 @@ function checkContact(name:string,phone:string,address:string,type:DeliveryType)
 function checkMinOrder(order:Order,zoneId:number){
     const zone=findZone(zoneId)
     if(order.subtotal<zone.minOrder){
-        throw new ApiError(400,'Минимальный заказ для зоны «'+zone.name+'» — '+zone.minOrder)
+        throw new ApiError(400,'Минимальный заказ для зоны «'+zone.name+'»: '+zone.minOrder)
     }
     return zone
 }
@@ -2748,7 +2748,7 @@ export function createMockApi():Api{
                 throw new ApiError(409,'На выбранных местах нет блюд')
             }
             if(!order.lines.some(item=>!item.deleted&&!seats.includes(item.seat))){
-                throw new ApiError(409,'Нельзя перенести все места — перенесите заказ')
+                throw new ApiError(409,'Нельзя перенести все места, перенесите заказ')
             }
             order.lines=order.lines.filter(item=>!moved.includes(item))
             const target=newOrder(db,order.tableId,1,order.waiterId,order.shiftId)
@@ -2811,7 +2811,7 @@ export function createMockApi():Api{
                 }
             }
             if(!order.lines.some(item=>!item.deleted)){
-                throw new ApiError(409,'Нельзя перенести все блюда — перенесите заказ')
+                throw new ApiError(409,'Нельзя перенести все блюда, перенесите заказ')
             }
             const target=newOrder(db,order.tableId,1,order.waiterId,order.shiftId)
             resetSeats(moved)
@@ -3404,7 +3404,7 @@ export function createMockApi():Api{
             const db=load()
             const doc=findDoc(db,id)
             if(doc.status!=='draft'){
-                throw new ApiError(409,'Проведённый документ не меняют — сначала отмените проведение')
+                throw new ApiError(409,'Документ проведён, сначала отмените проведение')
             }
             fillDoc(db,doc,data)
             save(db)
@@ -3941,7 +3941,7 @@ export function createMockApi():Api{
             let remaining:number|null=null
             if(data.remaining!==null&&data.remaining!==undefined){
                 if(!Number.isInteger(data.remaining)||data.remaining<0){
-                    throw new ApiError(400,'Остаток — целое число от 0')
+                    throw new ApiError(400,'Остаток: целое число от 0')
                 }
                 remaining=data.remaining
             }

@@ -154,7 +154,7 @@ onMounted(async()=>{
         <div class="win-frame flex-1">
             <div class="win-caption">
                 <img src="/favicon.svg" alt="">
-                <h1 class="win-caption__text">Менеджерская станция · Отчёт за период</h1>
+                <h1 class="win-caption__text">Менеджерская станция, Отчёт за период</h1>
                 <span v-if="manager.loading" role="status">Загрузка…</span>
                 <span class="win-cap-btn" aria-hidden="true">_</span>
                 <span class="win-cap-btn" aria-hidden="true">□</span>
@@ -220,7 +220,7 @@ onMounted(async()=>{
                     <section class="p-2" aria-label="Выручка по часам">
                         <p v-if="hours.length===0" class="text-text-muted">Нет данных</p>
                         <div v-else class="flex items-end gap-1 h-36 px-1 pt-1 border win-chart">
-                            <div v-for="item in hours" :key="item.hour" class="flex-1 h-full flex flex-col justify-end items-center gap-1 min-w-0" :title="item.hour+':00 — '+item.amount+' с, заказов '+item.orders">
+                            <div v-for="item in hours" :key="item.hour" class="flex-1 h-full flex flex-col justify-end items-center gap-1 min-w-0" :title="item.hour+':00 '+item.amount+' с, заказов '+item.orders">
                                 <span class="rc-bar w-full" :style="{height:item.percent+'%'}"></span>
                                 <span class="text-[10px] h-4">{{item.hour%3===0?item.hour:''}}</span>
                             </div>
@@ -230,7 +230,7 @@ onMounted(async()=>{
                     <section class="flex flex-col gap-1 p-2" aria-label="По видам оплаты">
                         <p v-if="report.byPayType.length===0" class="text-text-muted">Оплат нет</p>
                         <div v-for="item in report.byPayType" :key="item.payTypeId" class="flex flex-col gap-1">
-                            <div class="flex justify-between"><span>{{item.name}} · {{share(item.amount)}} %</span><AppMoney :value="item.amount" class="font-bold"/></div>
+                            <div class="flex justify-between"><span>{{item.name}}, {{share(item.amount)}} %</span><AppMoney :value="item.amount" class="font-bold"/></div>
                             <div class="h-3 border win-meter"><span class="rc-bar block h-full" :style="{width:share(item.amount)+'%'}"></span></div>
                         </div>
                     </section>
@@ -293,7 +293,7 @@ onMounted(async()=>{
                     </section>
                 </div>
             </div>
-            <p class="win-hint">Главное:: выручка, заказы и расходы ресторана · период: {{periodName}}</p>
+            <p class="win-hint">Главное:: выручка, заказы и расходы ресторана, период: {{periodName}}</p>
         </div>
     </section>
 </template>
