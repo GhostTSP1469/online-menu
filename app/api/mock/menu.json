@@ -815,7 +815,8 @@
             "name": "Рис с овощами",
             "price": 9,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/sides-rice.webp"
         },
         {
             "id": 79,
@@ -823,7 +824,8 @@
             "name": "Пюре",
             "price": 9,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/sides-mash.webp"
         },
         {
             "id": 80,
@@ -831,7 +833,8 @@
             "name": "Картошка по-деревенски",
             "price": 12,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/sides-wedges.webp"
         },
         {
             "id": 81,
@@ -848,7 +851,8 @@
             "name": "Овощи на гриле",
             "price": 14,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/sides-grill.webp"
         },
         {
             "id": 83,
@@ -892,7 +896,8 @@
             "name": "Ролл Филадельфия",
             "price": 63,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/rolls-1.webp"
         },
         {
             "id": 88,
@@ -900,7 +905,8 @@
             "name": "Ролл Эби темпура",
             "price": 49,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/rolls-2.webp"
         },
         {
             "id": 89,
@@ -908,7 +914,8 @@
             "name": "Ролл угорь с пюре из груши",
             "price": 49,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/rolls-3.webp"
         },
         {
             "id": 90,
@@ -916,7 +923,8 @@
             "name": "Ролл Америка",
             "price": 38,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/rolls-3.webp"
         },
         {
             "id": 91,
@@ -924,7 +932,8 @@
             "name": "Ролл Эби Калифорния",
             "price": 68,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/rolls-3.webp"
         },
         {
             "id": 92,
@@ -932,7 +941,8 @@
             "name": "Ролл 4 сыра",
             "price": 38,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/rolls-2.webp"
         },
         {
             "id": 93,
@@ -940,7 +950,8 @@
             "name": "Ролл Филадельфия темпура",
             "price": 49,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/rolls-1.webp"
         },
         {
             "id": 94,
@@ -948,7 +959,8 @@
             "name": "Ролл Цезарь",
             "price": 38,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/rolls-2.webp"
         },
         {
             "id": 95,
@@ -956,7 +968,8 @@
             "name": "Ролл угорь жареный",
             "price": 48,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/rolls-3.webp"
         },
         {
             "id": 96,
@@ -964,7 +977,8 @@
             "name": "Ролл лосось с угрём",
             "price": 49,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/rolls-1.webp"
         },
         {
             "id": 97,
@@ -972,7 +986,8 @@
             "name": "Ролл жареный с курицей",
             "price": 38,
             "stop": false,
-            "station": "kitchen"
+            "station": "kitchen",
+            "image": "/dishes/rolls-2.webp"
         },
         {
             "id": 98,
@@ -980,7 +995,8 @@
             "name": "RC Cola 1 л",
             "price": 10,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/cola-glass.webp"
         },
         {
             "id": 99,
@@ -988,7 +1004,8 @@
             "name": "RC Cola 0,5 л",
             "price": 6,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/cola-glass.webp"
         },
         {
             "id": 100,
@@ -996,7 +1013,8 @@
             "name": "Pepsi 1 л",
             "price": 10,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/pepsi.webp"
         },
         {
             "id": 101,
@@ -1004,7 +1022,8 @@
             "name": "Pepsi 0,5 л",
             "price": 6,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/pepsi.webp"
         },
         {
             "id": 102,
@@ -1012,7 +1031,8 @@
             "name": "Coca-Cola 1 л",
             "price": 10,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/cola.webp"
         },
         {
             "id": 103,
@@ -1020,7 +1040,8 @@
             "name": "Coca-Cola 0,5 л",
             "price": 6,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/cola.webp"
         },
         {
             "id": 104,
@@ -1028,7 +1049,8 @@
             "name": "Fanta 1 л",
             "price": 10,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/fanta.webp"
         },
         {
             "id": 105,
@@ -1036,7 +1058,8 @@
             "name": "Fanta 0,5 л",
             "price": 6,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/fanta.webp"
         },
         {
             "id": 106,
@@ -1044,7 +1067,8 @@
             "name": "Sprite 1 л",
             "price": 10,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/sprite.webp"
         },
         {
             "id": 107,
@@ -1052,7 +1076,8 @@
             "name": "Sprite 0,5 л",
             "price": 6,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/sprite.webp"
         },
         {
             "id": 108,
@@ -1060,7 +1085,8 @@
             "name": "Вода без газа 1 л",
             "price": 8,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/water.webp"
         },
         {
             "id": 109,
@@ -1068,7 +1094,8 @@
             "name": "Вода без газа 0,5 л",
             "price": 5,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/water.webp"
         },
         {
             "id": 110,
@@ -1076,7 +1103,8 @@
             "name": "Минеральная вода 1 л",
             "price": 10,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/water-mineral.webp"
         },
         {
             "id": 111,
@@ -1084,7 +1112,8 @@
             "name": "Минеральная вода 0,5 л",
             "price": 6,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/water-mineral.webp"
         },
         {
             "id": 112,
@@ -1092,7 +1121,8 @@
             "name": "Добрый сок",
             "price": 19,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/juice.webp"
         },
         {
             "id": 113,
@@ -1100,7 +1130,8 @@
             "name": "Borjomi",
             "price": 18,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/water-mineral.webp"
         },
         {
             "id": 114,
@@ -1116,7 +1147,8 @@
             "name": "Adrenaline",
             "price": 20,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/adrenaline.webp"
         },
         {
             "id": 116,
@@ -1132,7 +1164,8 @@
             "name": "Лимон-имбирь",
             "price": 18,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/tea-lemon.webp"
         },
         {
             "id": 118,
@@ -1140,7 +1173,8 @@
             "name": "Мёд-имбирь",
             "price": 18,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/tea-lemon.webp"
         },
         {
             "id": 119,
@@ -1148,7 +1182,8 @@
             "name": "Чай с корицей",
             "price": 14,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/tea-black.webp"
         },
         {
             "id": 120,
@@ -1156,7 +1191,8 @@
             "name": "Чай с лимоном",
             "price": 10,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/tea-lemon.webp"
         },
         {
             "id": 121,
@@ -1164,7 +1200,8 @@
             "name": "Малиновый чай",
             "price": 20,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/tea-pot.webp"
         },
         {
             "id": 122,
@@ -1172,7 +1209,8 @@
             "name": "Фруктовый чай",
             "price": 22,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/tea-pot.webp"
         },
         {
             "id": 123,
@@ -1180,7 +1218,8 @@
             "name": "Ягодный чай",
             "price": 20,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/tea-pot.webp"
         },
         {
             "id": 124,
@@ -1188,7 +1227,8 @@
             "name": "Зелёный чай",
             "price": 6,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/tea-pot.webp"
         },
         {
             "id": 125,
@@ -1196,7 +1236,8 @@
             "name": "Чёрный чай",
             "price": 6,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/tea-black.webp"
         },
         {
             "id": 126,
@@ -1204,7 +1245,8 @@
             "name": "Малиновый лимонад 300 мл",
             "price": 11,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/lemonade-berry.webp"
         },
         {
             "id": 127,
@@ -1212,7 +1254,8 @@
             "name": "Малиновый лимонад 1 л",
             "price": 22,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/lemonade-berry.webp"
         },
         {
             "id": 128,
@@ -1220,7 +1263,8 @@
             "name": "Клубничная карамель 300 мл",
             "price": 11,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/lemonade-berry.webp"
         },
         {
             "id": 129,
@@ -1228,7 +1272,8 @@
             "name": "Клубничная карамель 1 л",
             "price": 26,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/lemonade-berry.webp"
         },
         {
             "id": 130,
@@ -1236,7 +1281,8 @@
             "name": "Апельсиновый лимонад 300 мл",
             "price": 11,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/lemonade-orange.webp"
         },
         {
             "id": 131,
@@ -1244,7 +1290,8 @@
             "name": "Апельсиновый лимонад 1 л",
             "price": 24,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/lemonade-orange.webp"
         },
         {
             "id": 132,
@@ -1252,7 +1299,8 @@
             "name": "Дюшес 300 мл",
             "price": 11,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/lemonade-pear.webp"
         },
         {
             "id": 133,
@@ -1260,7 +1308,8 @@
             "name": "Дюшес 1 л",
             "price": 22,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/lemonade-pear.webp"
         },
         {
             "id": 134,
@@ -1268,7 +1317,8 @@
             "name": "Ягодный лимонад 300 мл",
             "price": 11,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/lemonade-berry.webp"
         },
         {
             "id": 135,
@@ -1276,7 +1326,8 @@
             "name": "Ягодный лимонад 1 л",
             "price": 24,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/lemonade-berry.webp"
         },
         {
             "id": 136,
@@ -1284,7 +1335,8 @@
             "name": "Домашний лимонад 300 мл",
             "price": 11,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/lemonade-home.webp"
         },
         {
             "id": 137,
@@ -1292,7 +1344,8 @@
             "name": "Домашний лимонад 1 л",
             "price": 26,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/lemonade-home.webp"
         },
         {
             "id": 138,
@@ -1390,7 +1443,8 @@
             "name": "Кальян классический",
             "price": 90,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/hookah-1.webp"
         },
         {
             "id": 149,
@@ -1398,7 +1452,8 @@
             "name": "Кальян на грейпфруте",
             "price": 120,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/hookah-2.webp"
         },
         {
             "id": 150,
@@ -1406,7 +1461,8 @@
             "name": "Кальян на ананасе",
             "price": 150,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/hookah-2.webp"
         },
         {
             "id": 151,
@@ -1414,7 +1470,8 @@
             "name": "Кальян премиум",
             "price": 130,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/hookah-1.webp"
         },
         {
             "id": 152,
@@ -1422,7 +1479,8 @@
             "name": "Замена чаши",
             "price": 60,
             "stop": false,
-            "station": "bar"
+            "station": "bar",
+            "image": "/dishes/hookah-3.webp"
         }
     ]
 }

@@ -187,7 +187,8 @@ function applyRefs(source:Refs){
         replaceList(taxes,data.taxes)
     }
     for(const dish of dishes){
-        const base=pristine.dishes.find(item=>item.id===dish.id)
+        const byName=pristine.dishes.find(item=>item.name===dish.name)
+        const base=byName||pristine.dishes.find(item=>item.id===dish.id)
         if(base&&base.image&&!dish.image&&base.name.split(' ')[0]===dish.name.split(' ')[0]){
             dish.image=base.image
         }
