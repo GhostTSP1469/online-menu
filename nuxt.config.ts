@@ -23,7 +23,7 @@ export default defineNuxtConfig({
       title:'Набережная — меню ресторана и заказ онлайн',
       meta:[
         {name:'viewport',content:'width=device-width, initial-scale=1, viewport-fit=cover'},
-        {name:'theme-color',content:'#141414'},
+        {name:'theme-color',content:'#0f1114'},
         {name:'format-detection',content:'telephone=no'}
       ],
       link:[
@@ -31,7 +31,7 @@ export default defineNuxtConfig({
         {rel:'apple-touch-icon',href:'/apple-touch-icon.png'},
         {rel:'preconnect',href:'https://fonts.googleapis.com'},
         {rel:'preconnect',href:'https://fonts.gstatic.com',crossorigin:''},
-        {rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Marck+Script&display=swap'}
+        {rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap'}
       ]
     }
   }
