@@ -171,7 +171,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',onDialogKey))
             <button type="button" :class="{on:tab==='bot'}" @click="tab='bot'">Telegram<i v-if="bot&&!bot.running" class="dot off" title="Бот не отвечает"/></button>
           </nav>
           <div class="top-r">
-            <a href="/" target="_blank" rel="noopener" class="ghost">Открыть меню</a>
+            <a href="/menu" target="_blank" rel="noopener" class="ghost">Открыть меню</a>
             <button type="button" class="ghost" @click="logout">Выйти</button>
           </div>
         </div>

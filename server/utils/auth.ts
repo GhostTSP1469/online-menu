@@ -67,7 +67,9 @@ export function checkCredentials(login:string,password:string){
 }
 
 export function loginGuard(event:H3Event){
-  const ip=getRequestIP(event,{xForwardedFor:true})||'local'
+  const ip=clientIp(event)
+  const wait=hit('login-all',60,15*60000)
+  if(wait)throw bad(429,`Слишком много попыток входа. Подождите ${wait} мин.`)
   const rec=fails.get(ip)
   if(rec&&rec.until>Date.now()){
     const min=Math.ceil((rec.until-Date.now())/60000)
@@ -79,6 +81,7 @@ export function loginGuard(event:H3Event){
       r.n++
       if(r.n>=5){r.until=Date.now()+15*60000;r.n=0}
       fails.set(ip,r)
+      if(fails.size>10000)for(const [k,v] of fails)if(v.until<Date.now()&&!v.n)fails.delete(k)
     },
     ok(){fails.delete(ip)}
   }

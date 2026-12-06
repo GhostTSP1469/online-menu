@@ -1,292 +1,262 @@
 <script setup lang="ts">
-import type {Dish,Menu} from '~~/shared/types'
+import type {Menu} from '~~/shared/types'
+import icInsta from '@phosphor-icons/core/assets/light/instagram-logo-light.svg?raw'
+const photos={hero:'',hall:'',kitchen:'',two:'',friends:'',party:''}
+const info={address:'',hours:'',phone:'',instagram:'naberezhnaya_dushanbe'}
 const {data}=await useFetch<Menu>('/api/menu')
 const menu=computed<Menu>(()=>data.value||{currency:'с',categories:[],items:[]})
-const {count,total,loaded,sync}=useCart()
-const cartOpen=ref(false)
-const viewing=ref<Dish|null>(null)
-const bump=ref(false)
-watch(count,(n,o)=>{
-  if(n<=o)return
-  bump.value=false
-  requestAnimationFrame(()=>{bump.value=true})
-  setTimeout(()=>{bump.value=false},520)
-})
-const q=ref('')
-const active=ref(menu.value.categories[0]?.id||'')
-const tabsEl=ref<HTMLElement>()
-const titles=computed(()=>Object.fromEntries(menu.value.categories.map(c=>[c.id,c.title])))
-const featured=computed(()=>{
+const picks=computed(()=>{
   const out=[]
-  for(const c of menu.value.categories){
-    const d=menu.value.items.find(i=>i.category===c.id&&i.image&&i.available!==false)
+  for(const id of ['main','steak','pizza']){
+    const d=menu.value.items.find(i=>i.category===id&&i.image&&i.available!==false)
     if(d)out.push(d)
-    if(out.length===5)break
   }
-  return out
+  for(const i of menu.value.items){
+    if(out.length>=3)break
+    if(i.image&&!out.includes(i))out.push(i)
+  }
+  return out.slice(0,3)
 })
-
-const groups=computed(()=>{
-  const s=q.value.trim().toLowerCase()
-  return menu.value.categories.map(c=>({...c,items:menu.value.items.filter(i=>i.category===c.id&&(!s||(i.name+' '+i.en+' '+i.composition).toLowerCase().includes(s)))})).filter(g=>g.items.length)
-})
-
+const titles=computed(()=>Object.fromEntries(menu.value.categories.map(c=>[c.id,c.title])))
+const occasions=[
+  {k:'two',tag:'Для двоих',t:'Романтический ужин',d:'Тихий столик, свечи, заранее продуманное меню и десерт к финалу. Вечер, который хочется повторить.'},
+  {k:'friends',tag:'Компания',t:'Вечер с друзьями',d:'Большой стол, шашлык и пицца на всех, напитки и разговоры до позднего вечера.'},
+  {k:'party',tag:'Праздник',t:'Банкеты и торжества',d:'Дни рождения, юбилеи и семейные праздники. Поможем с меню и рассадкой гостей.'}
+]
 const site=(useRuntimeConfig().public.siteUrl as string||useRequestURL().origin).replace(/\/$/,'')
-const title='Набережная — меню ресторана и заказ онлайн'
-const description=computed(()=>{
-  const cats=menu.value.categories.slice(0,6).map(c=>c.title.toLowerCase()).join(', ')
-  return `Меню ресторана «Набережная»${cats?`: ${cats} и другое`:''}. Цены, состав и вес блюд с фото. Заказ онлайн в зал, на самовывоз и с доставкой.`
-})
-const IN='https://schema.org/InStock',OUT='https://schema.org/OutOfStock'
-const ld=computed(()=>({
-  '@context':'https://schema.org',
-  '@type':'Restaurant',
-  name:'Набережная',
-  url:site+'/',
-  image:site+'/og.jpg',
-  logo:site+'/logo.png',
-  currenciesAccepted:'TJS',
-  hasMenu:{
-    '@type':'Menu',
-    name:'Меню ресторана «Набережная»',
-    inLanguage:'ru',
-    hasMenuSection:menu.value.categories.map(c=>({
-      '@type':'MenuSection',
-      name:c.title,
-      hasMenuItem:menu.value.items.filter(d=>d.category===c.id).map(d=>({
-        '@type':'MenuItem',
-        name:d.name,
-        ...(d.composition?{description:d.composition}:{}),
-        ...(d.image?{image:site+d.image}:{}),
-        offers:d.variants.map(v=>({'@type':'Offer',price:String(v.price),priceCurrency:'TJS',...(v.label?{name:v.label}:{}),availability:d.available===false?OUT:IN}))
-      }))
-    })).filter(s=>s.hasMenuItem.length)
-  }
-}))
-useSeoMeta({
-  title,
-  description,
-  ogTitle:title,
-  ogDescription:description,
-  ogType:'website',
-  ogLocale:'ru_RU',
-  ogSiteName:'Набережная',
-  ogUrl:site+'/',
-  ogImage:site+'/og.jpg',
-  ogImageWidth:1200,
-  ogImageHeight:630,
-  ogImageAlt:'Ресторан «Набережная»',
-  twitterCard:'summary_large_image',
-  twitterTitle:title,
-  twitterDescription:description,
-  twitterImage:site+'/og.jpg'
-})
-useHead({
-  link:[{rel:'canonical',href:site+'/'}],
-  script:[{type:'application/ld+json',innerHTML:computed(()=>JSON.stringify(ld.value).replace(/</g,'\\u003c'))}]
-})
-
-watch([loaded,menu],()=>{if(loaded.value&&data.value)sync(data.value)},{immediate:true})
-onMounted(()=>{
-  const refresh=()=>{if(document.visibilityState==='visible')refreshNuxtData()}
-  document.addEventListener('visibilitychange',refresh)
-  onBeforeUnmount(()=>document.removeEventListener('visibilitychange',refresh))
-})
-
-const drag={on:false,moved:false,x:0,left:0}
-function dragStart(e:PointerEvent){
-  if(e.pointerType!=='mouse'||e.button!==0||!tabsEl.value)return
-  drag.on=true;drag.moved=false;drag.x=e.clientX;drag.left=tabsEl.value.scrollLeft
-}
-function dragMove(e:PointerEvent){
-  if(!drag.on||!tabsEl.value)return
-  const dx=e.clientX-drag.x
-  if(!drag.moved&&Math.abs(dx)>4){drag.moved=true;tabsEl.value.setPointerCapture(e.pointerId);tabsEl.value.classList.add('dragging')}
-  if(drag.moved)tabsEl.value.scrollLeft=drag.left-dx
-}
-function dragEnd(){
-  drag.on=false
-  tabsEl.value?.classList.remove('dragging')
-  setTimeout(()=>{drag.moved=false},0)
-}
-function onTabsWheel(e:WheelEvent){
-  if(!tabsEl.value||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
-  tabsEl.value.scrollLeft+=e.deltaY
-  e.preventDefault()
-}
-function go(id:string){
-  if(drag.moved){drag.moved=false;return}
-  active.value=id
-  document.getElementById('cat-'+id)?.scrollIntoView({behavior:'smooth',block:'start'})
-}
-watch(active,id=>{
-  const t=tabsEl.value?.querySelector<HTMLElement>(`[data-id="${id}"]`)
-  t?.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})
-})
-let obs:IntersectionObserver|undefined
-function observe(){
-  obs?.disconnect()
-  obs=new IntersectionObserver(es=>{
-    const vis=es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0]
-    if(vis)active.value=(vis.target as HTMLElement).dataset.cat!
-  },{rootMargin:'-140px 0px -60% 0px'})
-  document.querySelectorAll('[data-cat]').forEach(el=>obs!.observe(el))
-}
-onMounted(observe)
-watch(groups,()=>nextTick(observe))
-onBeforeUnmount(()=>obs?.disconnect())
+const title='Набережная — ресторан, меню и заказ онлайн'
+const description='Ресторан «Набережная»: авторская подача, тёплая атмосфера и заказ онлайн — в зале, навынос и с доставкой.'
+useSeoMeta({title,description,ogTitle:title,ogDescription:description,ogType:'website',ogLocale:'ru_RU',ogSiteName:'Набережная',ogUrl:site+'/',ogImage:site+'/og.jpg',twitterCard:'summary_large_image'})
+useHead({link:[{rel:'canonical',href:site+'/'}]})
 </script>
 
 <template>
-  <div class="page">
-    <header class="nav-wrap">
-      <div class="nav">
-        <a href="#top" class="brand" aria-label="Набережная, наверх">
-          <img src="/logo.png" alt="" width="36" height="36">
+  <div class="land">
+    <header class="top">
+      <div class="top-in">
+        <NuxtLink to="/" class="brand" aria-label="Набережная">
+          <img src="/logo.png" alt="" width="44" height="44">
           <span>Набережная</span>
-        </a>
-        <label class="search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input v-model="q" type="search" placeholder="Найти блюдо" aria-label="Поиск по меню" enterkeyhint="search">
-        </label>
-        <button type="button" class="cart-btn" :class="{has:count,bump}" @click="cartOpen=true" :aria-label="count?'Корзина: '+count+' на '+total+' сомони':'Корзина пуста'">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
-          <span class="cb-label">{{count?total+' с':'Корзина'}}</span>
-          <i v-if="count" class="cb-count num">{{count}}</i>
-        </button>
+        </NuxtLink>
+        <nav class="links" aria-label="Разделы">
+          <a href="#mood">Атмосфера</a>
+          <a href="#kitchen">Кухня</a>
+          <a href="#occasions">Поводы</a>
+          <a v-if="info.address" href="#visit">Как добраться</a>
+        </nav>
+        <NuxtLink to="/menu" class="pill pill-leaf sm">Заказать</NuxtLink>
       </div>
     </header>
 
-    <div id="top" class="wrap">
-      <FeaturedHero v-if="!q&&featured.length" :items="featured" :titles="titles" @open="viewing=$event"/>
-
-      <div class="chips">
-        <nav ref="tabsEl" class="tabs" aria-label="Категории" @pointerdown="dragStart" @pointermove="dragMove" @pointerup="dragEnd" @pointercancel="dragEnd" @wheel="onTabsWheel">
-          <button v-for="g in groups" :key="g.id" type="button" :data-id="g.id" :class="{on:g.id===active}" @click="go(g.id)">
-            {{g.title}}<span class="num">{{g.items.length}}</span>
-          </button>
-        </nav>
+    <section class="hero">
+      <div class="hero-media">
+        <img v-if="photos.hero" :src="photos.hero" alt="Ресторан «Набережная»" fetchpriority="high">
+        <div v-else class="slot"><span>Фото ресторана</span></div>
       </div>
-
-      <main class="menu">
-        <div v-if="!groups.length" class="nothing">
-          <p class="nothing-title">{{q?'Ничего не нашли':'Меню обновляется'}}</p>
-          <p v-if="q">Попробуйте другое название или ингредиент.</p>
-          <button v-if="q" type="button" class="pill pill-light" @click="q=''">
-            Сбросить поиск
-            <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
-          </button>
+      <div class="hero-in">
+        <p v-reveal class="kicker">Ресторан</p>
+        <h1 v-reveal="80">Набережная</h1>
+        <p v-reveal="140" class="tagline">Вкус, к которому возвращаются</p>
+        <p v-reveal="200" class="meta">Кухня ресторана<i/>Заказ онлайн<template v-if="info.hours"><i/>{{info.hours}}</template></p>
+        <div v-reveal="260" class="hero-cta">
+          <NuxtLink to="/menu" class="pill pill-leaf">Заказать<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></NuxtLink>
+          <NuxtLink to="/menu" class="pill pill-light">Меню</NuxtLink>
         </div>
-        <section v-for="(g,gi) in groups" :id="'cat-'+g.id" :key="g.id" :data-cat="g.id" class="cat">
-          <header v-reveal class="cat-head">
-            <h2>{{g.title}}</h2>
-            <p v-if="g.en">{{g.en}}</p>
-          </header>
-          <div class="grid">
-            <DishCard v-for="(d,i) in g.items" :key="d.id" v-reveal="(i%4)*70" :dish="d" :wide="!q&&i===0&&g.items.length>4" :eager="gi===0&&i<3" @open="viewing=$event"/>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section id="mood" class="mood">
+        <div v-reveal class="mood-text">
+          <p class="eyebrow">Атмосфера</p>
+          <h2>Место, где время замедляется</h2>
+          <p>«Набережная» — ресторан для неспешных вечеров. Мягкий свет, спокойная музыка и столики, за которыми удобно говорить, а не перекрикивать зал.</p>
+          <p>Сюда приходят поужинать вдвоём, собраться с друзьями после работы или отметить важный день — и каждый раз уходят с желанием вернуться.</p>
+          <dl v-if="info.hours||info.address" class="facts">
+            <div v-if="info.hours"><dt>Часы</dt><dd>{{info.hours}}</dd></div>
+            <div v-if="info.address"><dt>Адрес</dt><dd>{{info.address}}</dd></div>
+          </dl>
+        </div>
+        <div v-reveal="120" class="mood-media">
+          <img v-if="photos.hall" :src="photos.hall" alt="Зал ресторана" loading="lazy">
+          <div v-else class="slot"><span>Фото зала</span></div>
+        </div>
+      </section>
+
+      <section class="quote">
+        <h2 v-reveal>Тёплый свет вместо лишнего декора</h2>
+        <p v-reveal="100">Вечером зал освещён мягко и приглушённо. Сдержанный интерьер, тёплые тона и тишина на уровне разговора — всё, чтобы главным оставались еда и люди рядом.</p>
+      </section>
+
+      <section id="kitchen" class="kitchen">
+        <div class="kitchen-head">
+          <div v-reveal class="kh-text">
+            <p class="eyebrow">Кухня</p>
+            <h2>Кухня, которую хочется заказать снова</h2>
+            <p>Свежие салаты и наваристые супы, шашлык и стейки с гриля, паста, пицца и роллы. Аккуратная подача, честные порции и напитки к любому столу. У каждого блюда в меню — фото, состав и вес.</p>
+            <NuxtLink to="/menu" class="pill pill-light">Смотреть меню<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></NuxtLink>
           </div>
-        </section>
-      </main>
-
-      <footer class="site-foot">
-        <img src="/logo.png" alt="" width="56" height="56">
-        <div>
-          <b>Набережная</b>
-          <p>Ресторан. Цены в сомони.</p>
+          <div v-reveal="120" class="kh-media">
+            <img v-if="photos.kitchen" :src="photos.kitchen" alt="Кухня ресторана" loading="lazy">
+            <div v-else class="slot"><span>Фото кухни</span></div>
+          </div>
         </div>
-        <a href="#top" class="up">Наверх</a>
-      </footer>
+        <div class="picks">
+          <NuxtLink v-for="(d,i) in picks" :key="d.id" v-reveal="i*90" :to="'/menu#cat-'+d.category" class="pick">
+            <span class="pic"><img :src="d.image" :alt="d.name" width="640" height="480" loading="lazy"></span>
+            <span class="cat">{{titles[d.category]}}</span>
+            <span class="pick-row"><b>{{d.name}}</b><i class="num">{{d.variants[0]?.price}} с</i></span>
+            <small v-if="d.composition">{{d.composition}}</small>
+          </NuxtLink>
+        </div>
+      </section>
+
+      <section id="occasions" class="occ">
+        <header v-reveal class="sec-head">
+          <p class="eyebrow">Поводы</p>
+          <h2>Для любого вечера</h2>
+        </header>
+        <div class="occ-grid">
+          <article v-for="(o,i) in occasions" :key="o.k" v-reveal="i*90" class="oc">
+            <div class="oc-media">
+              <img v-if="photos[o.k as keyof typeof photos]" :src="photos[o.k as keyof typeof photos]" :alt="o.t" loading="lazy">
+              <div v-else class="slot"><span>Фото</span></div>
+            </div>
+            <span class="tag">{{o.tag}}</span>
+            <h3>{{o.t}}</h3>
+            <p>{{o.d}}</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="order">
+        <div v-reveal class="order-in">
+          <p class="eyebrow">Заказ</p>
+          <h2>Ваш стол уже ждёт</h2>
+          <p>Соберите заказ в меню — к столику в зале, навынос или с доставкой. Без звонков и ожидания.</p>
+          <NuxtLink to="/menu" class="pill pill-leaf">Перейти к заказу<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></NuxtLink>
+        </div>
+      </section>
+
+      <section v-if="info.address||info.phone" id="visit" class="visit">
+        <div v-reveal class="visit-in">
+          <p class="eyebrow">Как добраться</p>
+          <h2>Ждём вас</h2>
+          <dl class="vlist">
+            <div v-if="info.address"><dt>Адрес</dt><dd>{{info.address}}</dd></div>
+            <div v-if="info.hours"><dt>Часы</dt><dd>{{info.hours}}</dd></div>
+            <div v-if="info.phone"><dt>Телефон</dt><dd><a :href="'tel:'+info.phone.replace(/[^+\d]/g,'')">{{info.phone}}</a></dd></div>
+          </dl>
+        </div>
+      </section>
     </div>
 
-    <Transition name="pop">
-      <button v-if="count" type="button" class="cart-fab" :class="{bump}" @click="cartOpen=true" :aria-label="'Корзина: '+count+' позиций на '+total+' сомони'">
-        <span class="badge num">{{count}}</span>
-        <span class="lbl">Ваш заказ</span>
-        <b class="num">{{total}} с</b>
-        <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-      </button>
-    </Transition>
-
-    <DishView v-model="viewing" :category="viewing?titles[viewing.category]:''"/>
-    <CartSheet v-model="cartOpen"/>
+    <footer class="foot">
+      <div class="foot-in">
+        <span class="fb"><img src="/logo.png" alt="" width="36" height="36">Набережная</span>
+        <span class="fr"><a v-if="info.instagram" :href="'https://instagram.com/'+info.instagram" target="_blank" rel="noopener" class="insta" aria-label="Instagram" v-html="icInsta"/>{{info.address||'Цены в сомони'}}</span>
+      </div>
+    </footer>
   </div>
 </template>
 
 <style scoped>
-.page{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
-.wrap{max-width:1320px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right))}
-.nav-wrap{position:sticky;top:0;z-index:30;padding:12px max(12px,env(safe-area-inset-left)) 16px;margin-bottom:-16px;pointer-events:none;mask-image:linear-gradient(#000 calc(100% - 16px),transparent);background:rgba(15,17,20,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.nav{pointer-events:auto;max-width:1000px;margin:0 auto;height:60px;display:flex;align-items:center;gap:14px;padding:0 8px 0 10px;border-radius:999px;background:rgba(24,27,31,.72);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px -20px rgba(0,0,0,.8)}
-.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;flex:none;padding-right:6px}
-.brand img{width:40px;height:40px;border-radius:50%}
-.brand span{font:700 16px/1 var(--display);letter-spacing:-.03em}
-.search{flex:1;display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.05);transition:background .3s var(--ease),box-shadow .3s;cursor:text}
-.search:focus-within{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-.search svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.8;flex:none}
-.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font:inherit;font-size:15px}
-.search input::placeholder{color:var(--muted)}
-.search input::-webkit-search-cancel-button{filter:invert(1) opacity(.5)}
-.cart-btn{position:relative;flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:var(--ink);font:600 14px/1 var(--body);transition:background .3s var(--ease),color .3s,transform .2s var(--ease)}
-.cart-btn:hover{background:rgba(255,255,255,.11)}
-.cart-btn:active{transform:scale(.96)}
-.cart-btn.has{background:var(--ink);color:#111316}
-.cart-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
-.cart-btn.has .cb-label{font-family:var(--display);font-variant-numeric:tabular-nums}
-.cb-count{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--leaf);color:var(--leaf-ink);font-size:11px;font-style:normal;font-weight:600;line-height:20px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
-.bump{animation:bump .5s var(--ease)}
-@keyframes bump{30%{transform:scale(1.08)}}
-.cart-fab.bump{animation:bumpfab .5s var(--ease)}
-@keyframes bumpfab{30%{transform:translateX(-50%) scale(1.04)}}
-.chips{position:sticky;top:71px;z-index:20;margin:0 calc(50% - 50vw);padding:16px calc(50vw - 50%) 22px;background:rgba(15,17,20,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);mask-image:linear-gradient(#000 78%,transparent)}
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;mask-image:linear-gradient(90deg,#000 92%,transparent)}
-.tabs::-webkit-scrollbar{display:none}
-@media (hover:hover){.tabs{cursor:grab;user-select:none}}
-.tabs.dragging{cursor:grabbing;scroll-snap-type:none}
-.tabs.dragging button{pointer-events:none}
-.tabs button{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.04);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line);font:500 14px/1 var(--body);white-space:nowrap;transition:background .3s var(--ease),color .3s,box-shadow .3s}
-.tabs button span{font-size:11px;color:var(--muted);transition:color .3s}
-.tabs button:hover{background:rgba(255,255,255,.08);color:var(--ink)}
-.tabs button.on{background:var(--ink);color:#111316;box-shadow:none}
-.tabs button.on span{color:#6b717b}
-.cat{scroll-margin-top:140px;padding-top:56px}
-.cat:first-child{padding-top:24px}
-.cat-head{margin:0 0 28px}
-.cat-head h2{margin:0;font:700 clamp(30px,4.4vw,56px)/1 var(--display);letter-spacing:-.045em}
-.cat-head p{margin:10px 0 0;color:var(--muted);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 20px}
-.grid>:deep(.wide){grid-column:span 2;grid-row:span 2}
-@media (max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:767px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}.grid>:deep(.wide){grid-row:auto}}
-@media (max-width:340px){.grid{grid-template-columns:1fr}.grid>:deep(.wide){grid-column:auto}}
-.nothing{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:64px 0;color:var(--muted)}
-.nothing p{margin:0}
-.nothing-title{color:var(--ink);font:700 clamp(26px,4vw,40px)/1.1 var(--display);letter-spacing:-.04em}
-.nothing .pill{margin-top:8px}
-.site-foot{display:flex;align-items:center;gap:16px;margin-top:120px;padding:32px 0 8px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
-.site-foot img{border-radius:50%;flex:none}
-.site-foot b{display:block;color:var(--ink);font:700 18px/1.2 var(--display);letter-spacing:-.03em;margin-bottom:4px}
-.site-foot p{margin:0}
-.up{margin-left:auto;color:var(--ink2);text-decoration:none;padding:10px 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);transition:background .3s var(--ease)}
-.up:hover{background:rgba(255,255,255,.06)}
-.cart-fab{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;width:min(440px,calc(100% - 24px));height:62px;padding:0 8px 0 8px;border:0;border-radius:999px;background:var(--ink);color:#111316;font-weight:600;box-shadow:0 24px 50px -16px rgba(0,0,0,.9),0 0 0 6px rgba(15,17,20,.5)}
-.cart-fab .badge{display:grid;place-items:center;min-width:46px;height:46px;border-radius:50%;background:var(--leaf);color:var(--leaf-ink);font-size:15px}
-.cart-fab .lbl{flex:1;text-align:left;font-size:16px}
-.cart-fab b{font-size:18px;font-weight:600}
-.cart-fab .ico{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(17,19,22,.08)}
-.cart-fab .ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pop-enter-active,.pop-leave-active{transition:transform .5s var(--ease),opacity .3s}
-.pop-enter-from,.pop-leave-to{opacity:0;transform:translate(-50%,30px)}
-@media (min-width:768px){.cart-fab{display:none!important}}
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid rgba(201,163,90,.22)}
+.top-in{max-width:1320px;margin:0 auto;height:72px;padding:0 max(20px,env(safe-area-inset-left));display:flex;align-items:center;gap:32px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
+.brand img{border-radius:50%;box-shadow:0 0 0 1px rgba(201,163,90,.5)}
+.brand span{font:italic 600 24px/1 var(--display)}
+.links{display:flex;align-items:center;gap:28px;margin-left:auto}
+.links a{color:var(--ink2);text-decoration:none;font-size:14.5px;transition:color .2s}
+.links a:hover{color:var(--leaf)}
+.pill{text-decoration:none}
+.pill.sm{height:44px;padding:0 20px;font-size:14px}
+.ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.slot{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(135deg,rgba(201,163,90,.05) 0 1px,transparent 1px 22px),var(--surface)}
+.slot span{padding:8px 14px;border:1px dashed rgba(201,163,90,.4);border-radius:4px;color:var(--muted);font-size:13px}
+.eyebrow{margin:0 0 16px;color:var(--leaf);font:italic 500 22px/1 var(--display)}
+.hero{position:relative;min-height:calc(100dvh - 73px);display:grid;place-items:center;overflow:hidden;isolation:isolate}
+.hero-media{position:absolute;inset:0;z-index:-1}
+.hero-media img{width:100%;height:100%;object-fit:cover}
+.hero-media::after{content:'';position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 55%,rgba(10,18,32,.5),rgba(10,18,32,.9)),linear-gradient(180deg,rgba(10,18,32,.3),var(--bg))}
+.hero-media .slot span{position:absolute;right:24px;bottom:24px;z-index:1}
+.hero-in{display:flex;flex-direction:column;align-items:center;text-align:center;padding:64px 20px}
+.kicker{margin:0;color:var(--leaf);font-size:14px;font-weight:600;letter-spacing:.08em}
+h1{margin:18px 0 0;font:600 clamp(64px,11vw,168px)/.9 var(--display);letter-spacing:-.02em}
+.tagline{margin:18px 0 0;color:var(--leaf);font:italic 500 clamp(24px,2.8vw,36px)/1.2 var(--display)}
+.meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;margin:22px 0 0;color:var(--ink2);font-size:15px}
+.meta i{width:4px;height:4px;border-radius:50%;background:var(--leaf-grad)}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:40px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
+h2{margin:0;font:600 clamp(38px,4.6vw,64px)/1.05 var(--display);text-wrap:balance}
+.mood,.kitchen-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}
+.mood{padding-top:140px}
+.mood p:not(.eyebrow),.kh-text p:not(.eyebrow){max-width:48ch;margin:22px 0 0;color:var(--ink2);font-size:16.5px;line-height:1.75}
+.mood-media,.kh-media{position:relative;aspect-ratio:4/5;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(201,163,90,.25)}
+.mood-media img,.kh-media img,.oc-media img{width:100%;height:100%;object-fit:cover}
+.facts{display:flex;gap:40px;margin:36px 0 0;padding-top:24px;border-top:1px solid rgba(201,163,90,.25)}
+.facts dt,.vlist dt{color:var(--muted);font-size:13px}
+.facts dd,.vlist dd{margin:6px 0 0;font:600 20px/1.2 var(--display)}
+.quote{max-width:900px;margin:0 auto;padding:160px 0 0;text-align:center}
+.quote h2{font-style:italic;font-weight:500}
+.quote p{max-width:56ch;margin:24px auto 0;color:var(--ink2);font-size:17px;line-height:1.75}
+.kitchen{padding-top:160px}
+.kh-media{order:-1}
+.kh-text .pill{margin-top:32px}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:72px}
+.pick{display:flex;flex-direction:column;gap:8px;color:var(--ink);text-decoration:none}
+.pick .pic{display:block;aspect-ratio:4/3;border-radius:6px;overflow:hidden;margin-bottom:8px;box-shadow:0 0 0 1px rgba(201,163,90,.18)}
+.pick img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+.pick:hover img{transform:scale(1.05)}
+.cat{color:var(--leaf);font:italic 500 17px/1 var(--display)}
+.pick-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.pick b{font:600 24px/1.15 var(--display)}
+.pick i{flex:none;font-style:normal;font-weight:600;color:var(--leaf)}
+.pick small{color:var(--muted);font-size:13.5px}
+.occ{padding-top:160px}
+.sec-head{margin-bottom:48px}
+.occ-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.oc-media{position:relative;aspect-ratio:3/4;border-radius:6px;overflow:hidden;margin-bottom:22px;box-shadow:0 0 0 1px rgba(201,163,90,.2)}
+.tag{color:var(--leaf);font-size:13px;font-weight:600;letter-spacing:.04em}
+.oc h3{margin:8px 0 0;font:600 30px/1.1 var(--display)}
+.oc p{margin:12px 0 0;color:var(--ink2);font-size:15.5px;line-height:1.7}
+.order{padding-top:160px}
+.order-in{display:flex;flex-direction:column;align-items:center;text-align:center;padding:96px 24px;border-block:1px solid rgba(201,163,90,.3);background:radial-gradient(60% 100% at 50% 0%,rgba(201,163,90,.08),transparent 70%)}
+.order-in p:not(.eyebrow){max-width:44ch;margin:20px 0 36px;color:var(--ink2);font-size:16.5px;line-height:1.65}
+.visit{padding-top:140px}
+.visit-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:48px;align-items:start}
+.visit-in .eyebrow{grid-column:1/-1;margin-bottom:-24px}
+.vlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;margin:0}
+.vlist a{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(201,163,90,.5)}
+.foot{margin-top:120px;border-top:1px solid var(--line)}
+.foot-in{max-width:1320px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:20px;color:var(--muted);font-size:13px}
+.fb{display:flex;align-items:center;gap:10px;font:italic 600 20px/1 var(--display);color:var(--ink)}
+.fb img{border-radius:50%}
+.insta{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--leaf);box-shadow:inset 0 0 0 1px rgba(201,163,90,.35);transition:background .2s,color .2s}
+.insta:hover{background:var(--leaf-grad);color:var(--leaf-ink)}
+.insta :deep(svg){width:22px;height:22px;fill:currentColor}
+.fr{display:flex;align-items:center;gap:16px}
+@media (max-width:1023px){
+  .mood,.kitchen-head,.visit-in{grid-template-columns:1fr;gap:40px}
+  .mood{padding-top:100px}
+  .mood-media,.kh-media{aspect-ratio:16/10}
+  .kh-media{order:0}
+  .picks,.occ-grid{grid-template-columns:1fr 1fr}
+  .links{gap:20px}
+}
 @media (max-width:767px){
-  .nav-wrap{padding-top:10px}
-  .nav{height:56px;gap:8px;padding:0 6px}
-  .brand{padding-right:0}
-  .brand span{display:none}
-  .search{height:42px}
-  .cart-btn{width:42px;height:42px;padding:0;justify-content:center}
-  .cart-btn .cb-label{display:none}
-  .chips{top:65px}
-  .cat{padding-top:44px;scroll-margin-top:130px}
-  .site-foot{margin-top:80px}
+  .top-in{height:60px;padding:0 16px}
+  .links{display:none}
+  .pill.sm{margin-left:auto}
+  .brand span{font-size:21px}
+  .hero{min-height:calc(100dvh - 61px)}
+  h1{font-size:clamp(54px,16vw,80px)}
+  .hero-cta{flex-direction:column;align-items:stretch;width:100%;max-width:320px}
+  .hero-cta .pill{justify-content:center}
+  .quote,.kitchen,.occ,.order{padding-top:100px}
+  .picks,.occ-grid,.vlist{grid-template-columns:1fr}
+  .picks{margin-top:48px}
+  .order-in{padding:64px 8px}
+  .foot{margin-top:80px}
 }
 </style>
