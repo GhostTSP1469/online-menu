@@ -11,11 +11,10 @@ export default defineEventHandler(async event=>{
   const f=body?.form||{}
   const name=String(f.name||'').trim().slice(0,60)
   const phone=String(f.phone||'').replace(/[^\d+]/g,'').slice(0,16)
-  const type=(typeof f.type==='string'&&Object.hasOwn(TYPES,f.type)?f.type:'hall') as Order['type']
+  const type:Order['type']='delivery'
   if(!name)throw bad(400,'Укажите имя')
   if(phone.replace(/\D/g,'').length<9)throw bad(400,'Укажите номер телефона')
-  if(type==='hall'&&!String(f.table||'').trim())throw bad(400,'Укажите номер стола')
-  if(type==='delivery'&&!String(f.address||'').trim())throw bad(400,'Укажите адрес доставки')
+  if(!String(f.address||'').trim())throw bad(400,'Укажите адрес доставки')
 
   const menu=await getMenu()
   const items=lines.map((l:any)=>{
@@ -31,7 +30,7 @@ export default defineEventHandler(async event=>{
     id:Date.now().toString(36).toUpperCase().slice(-6),
     createdAt:new Date().toISOString(),
     name,phone,type,
-    table:String(f.table||'').trim().slice(0,10),
+    table:'',
     address:String(f.address||'').trim().slice(0,200),
     comment:String(f.comment||'').trim().slice(0,300),
     items,

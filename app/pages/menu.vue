@@ -31,7 +31,7 @@ const site=(useRuntimeConfig().public.siteUrl as string||useRequestURL().origin)
 const title='Набережная — меню ресторана и заказ онлайн'
 const description=computed(()=>{
   const cats=menu.value.categories.slice(0,6).map(c=>c.title.toLowerCase()).join(', ')
-  return `Меню ресторана «Набережная»${cats?`: ${cats} и другое`:''}. Цены, состав и вес блюд с фото. Заказ онлайн в зал, на самовывоз и с доставкой.`
+  return `Меню ресторана «Набережная»${cats?`: ${cats} и другое`:''}. Цены, состав и вес блюд с фото. Заказ онлайн с доставкой.`
 })
 const IN='https://schema.org/InStock',OUT='https://schema.org/OutOfStock'
 const ld=computed(()=>({
@@ -113,8 +113,15 @@ function onTabsWheel(e:WheelEvent){
 function go(id:string){
   if(drag.moved){drag.moved=false;return}
   active.value=id
+  lock=true
+  clearTimeout(lockTimer)
+  const done=()=>{clearTimeout(lockTimer);lockTimer=setTimeout(()=>{lock=false},80)}
+  window.addEventListener('scrollend',done,{once:true})
+  lockTimer=setTimeout(()=>{lock=false;window.removeEventListener('scrollend',done)},1200)
   document.getElementById('cat-'+id)?.scrollIntoView({behavior:'smooth',block:'start'})
 }
+let lock=false
+let lockTimer:ReturnType<typeof setTimeout>|undefined
 watch(active,id=>{
   const t=tabsEl.value?.querySelector<HTMLElement>(`[data-id="${id}"]`)
   t?.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})
@@ -123,6 +130,7 @@ let obs:IntersectionObserver|undefined
 function observe(){
   obs?.disconnect()
   obs=new IntersectionObserver(es=>{
+    if(lock)return
     const vis=es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0]
     if(vis)active.value=(vis.target as HTMLElement).dataset.cat!
   },{rootMargin:'-140px 0px -60% 0px'})

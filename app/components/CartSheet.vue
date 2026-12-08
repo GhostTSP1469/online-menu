@@ -7,7 +7,7 @@ const step=ref<'cart'|'form'|'done'>('cart')
 const sending=ref(false)
 const error=ref('')
 const result=ref<{id:string;total:number;delivered:boolean}|null>(null)
-const form=reactive<OrderForm>({name:'',phone:'+992 ',type:'hall',table:'',address:'',comment:''})
+const form=reactive<OrderForm>({name:'',phone:'+992 ',type:'delivery',table:'',address:'',comment:''})
 
 onMounted(()=>{
   try{localStorage.removeItem('naberezhnaya-guest')}catch{}
@@ -21,8 +21,7 @@ async function submit(){
   error.value=''
   if(!form.name.trim())return error.value='Укажите имя'
   if(form.phone.replace(/\D/g,'').length<9)return error.value='Укажите номер телефона'
-  if(form.type==='hall'&&!form.table.trim())return error.value='Укажите номер стола'
-  if(form.type==='delivery'&&!form.address.trim())return error.value='Укажите адрес доставки'
+  if(!form.address.trim())return error.value='Укажите адрес доставки'
   sending.value=true
   try{
     const {data}=await axios.post('/api/order',{items:lines.value.map(l=>({id:l.id,variant:l.variant,qty:l.qty})),form})
@@ -83,13 +82,9 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',onKey))
         </div>
 
         <form v-else-if="step==='form'" id="order" class="content form" @submit.prevent="submit" novalidate>
-          <div class="seg" role="radiogroup" aria-label="Способ получения">
-            <button v-for="t in [['hall','В зале'],['pickup','Самовывоз'],['delivery','Доставка']]" :key="t[0]" type="button" role="radio" :aria-checked="form.type===t[0]" :class="{on:form.type===t[0]}" @click="form.type=t[0] as OrderForm['type']">{{t[1]}}</button>
-          </div>
           <label class="field"><span>Имя</span><input v-model="form.name" name="order-name" autocomplete="off" maxlength="60" required></label>
           <label class="field"><span>Телефон</span><input v-model="form.phone" name="order-phone" type="tel" inputmode="tel" autocomplete="off" maxlength="20" required></label>
-          <label v-if="form.type==='hall'" class="field"><span>Номер стола</span><input v-model="form.table" name="order-table" inputmode="numeric" autocomplete="off" maxlength="10"></label>
-          <label v-if="form.type==='delivery'" class="field"><span>Адрес</span><input v-model="form.address" name="order-address" autocomplete="off" placeholder="Улица, дом, квартира" maxlength="200"></label>
+          <label class="field"><span>Адрес доставки</span><input v-model="form.address" name="order-address" autocomplete="off" placeholder="Улица, дом, квартира" maxlength="200"></label>
           <label class="field"><span>Комментарий</span><textarea v-model="form.comment" name="order-comment" rows="2" maxlength="300" placeholder="Без лука, приборы на двоих"/></label>
           <p v-if="error" class="err" role="alert">{{error}}</p>
         </form>
@@ -145,9 +140,6 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .row-enter-from,.row-leave-to{opacity:0;transform:translateX(16px)}
 .row-leave-active{position:absolute;left:0;right:0}
 .form{display:flex;flex-direction:column;gap:16px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:6px;background:var(--bg)}
-.seg button{min-height:42px;border:0;border-radius:6px;background:transparent;color:var(--ink2);font-weight:600;font-size:14px;transition:background .2s,color .2s}
-.seg button.on{background:var(--ink);color:#0a1220}
 .field{display:flex;flex-direction:column;gap:8px}
 .field>span{font-size:13px;font-weight:500;color:var(--ink2)}
 input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:14px 16px;outline:none;resize:none;transition:border-color .2s}

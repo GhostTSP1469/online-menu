@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type {Menu} from '~~/shared/types'
 import icInsta from '@phosphor-icons/core/assets/light/instagram-logo-light.svg?raw'
+const video={src:'/video/hero.mp4',poster:'/video/hero.webp'}
 const photos={hero:'',hall:'',kitchen:'',two:'',friends:'',party:''}
 const info={address:'',hours:'',phone:'',instagram:'naberezhnaya_dushanbe'}
 const {data}=await useFetch<Menu>('/api/menu')
@@ -25,7 +26,7 @@ const occasions=[
 ]
 const site=(useRuntimeConfig().public.siteUrl as string||useRequestURL().origin).replace(/\/$/,'')
 const title='Набережная — ресторан, меню и заказ онлайн'
-const description='Ресторан «Набережная»: авторская подача, тёплая атмосфера и заказ онлайн — в зале, навынос и с доставкой.'
+const description='Ресторан «Набережная»: авторская подача, тёплая атмосфера и заказ онлайн с доставкой.'
 useSeoMeta({title,description,ogTitle:title,ogDescription:description,ogType:'website',ogLocale:'ru_RU',ogSiteName:'Набережная',ogUrl:site+'/',ogImage:site+'/og.jpg',twitterCard:'summary_large_image'})
 useHead({link:[{rel:'canonical',href:site+'/'}]})
 </script>
@@ -50,7 +51,8 @@ useHead({link:[{rel:'canonical',href:site+'/'}]})
 
     <section class="hero">
       <div class="hero-media">
-        <img v-if="photos.hero" :src="photos.hero" alt="Ресторан «Набережная»" fetchpriority="high">
+        <video v-if="video.src" :src="video.src" :poster="video.poster" autoplay muted loop playsinline preload="auto" aria-hidden="true"/>
+        <img v-else-if="photos.hero" :src="photos.hero" alt="Ресторан «Набережная»" fetchpriority="high">
         <div v-else class="slot"><span>Фото ресторана</span></div>
       </div>
       <div class="hero-in">
@@ -133,7 +135,7 @@ useHead({link:[{rel:'canonical',href:site+'/'}]})
         <div v-reveal class="order-in">
           <p class="eyebrow">Заказ</p>
           <h2>Ваш стол уже ждёт</h2>
-          <p>Соберите заказ в меню — к столику в зале, навынос или с доставкой. Без звонков и ожидания.</p>
+          <p>Соберите заказ в меню — привезём его по вашему адресу. Без звонков и ожидания.</p>
           <NuxtLink to="/menu" class="pill pill-leaf">Перейти к заказу<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></NuxtLink>
         </div>
       </section>
@@ -177,8 +179,9 @@ useHead({link:[{rel:'canonical',href:site+'/'}]})
 .eyebrow{margin:0 0 16px;color:var(--leaf);font:italic 500 22px/1 var(--display)}
 .hero{position:relative;min-height:calc(100dvh - 73px);display:grid;place-items:center;overflow:hidden;isolation:isolate}
 .hero-media{position:absolute;inset:0;z-index:-1}
-.hero-media img{width:100%;height:100%;object-fit:cover}
-.hero-media::after{content:'';position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 55%,rgba(10,18,32,.5),rgba(10,18,32,.9)),linear-gradient(180deg,rgba(10,18,32,.3),var(--bg))}
+.hero-media img,.hero-media video{width:100%;height:100%;object-fit:cover}
+@media(prefers-reduced-motion:reduce){.hero-media video{display:none}.hero-media{background:url(/video/hero.webp) center/cover}}
+.hero-media::after{content:'';position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 55%,rgba(10,18,32,.55),rgba(10,18,32,.7)),linear-gradient(180deg,rgba(10,18,32,.15) 60%,var(--bg))}
 .hero-media .slot span{position:absolute;right:24px;bottom:24px;z-index:1}
 .hero-in{display:flex;flex-direction:column;align-items:center;text-align:center;padding:64px 20px}
 .kicker{margin:0;color:var(--leaf);font-size:14px;font-weight:600;letter-spacing:.08em}
@@ -250,6 +253,7 @@ h2{margin:0;font:600 clamp(38px,4.6vw,64px)/1.05 var(--display);text-wrap:balanc
   .pill.sm{margin-left:auto}
   .brand span{font-size:21px}
   .hero{min-height:calc(100dvh - 61px)}
+  .hero-media video{object-position:22% center}
   h1{font-size:clamp(54px,16vw,80px)}
   .hero-cta{flex-direction:column;align-items:stretch;width:100%;max-width:320px}
   .hero-cta .pill{justify-content:center}
